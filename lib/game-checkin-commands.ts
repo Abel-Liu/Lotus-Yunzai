@@ -120,14 +120,34 @@ function bbsPoints(state: BbsMissionState, receivedBefore?: number) {
   return lines.join("\n");
 }
 
-function outcome(rows: readonly GameCheckinResult[], officialClient = $t("lib.game-checkin-commands.text_6ca05b2485")) {
+function httpDetails(error: unknown) {
+  const status = error instanceof HoyoRequestError ? error.status : undefined;
+  const retcode = error instanceof HoyoRequestError ? error.retcode : undefined;
+  return [
+    ...(status !== undefined && Number.isInteger(status) && status >= 100 && status <= 599 ? [`HTTP ${status}`] : []),
+    ...(retcode !== undefined && Number.isSafeInteger(retcode) ? [`retcode=${retcode}`] : []),
+  ].join(" ");
+}
+
+export function gameCheckinOutcome(rows: readonly GameCheckinResult[], officialClient = $t("lib.game-checkin-commands.text_6ca05b2485")) {
   const unconfirmed = rows.filter(row => row.status === "unconfirmed").length;
   const failed = rows.filter(row => row.status === "failed").length;
   const firstBind = rows.filter(row => row.status === "first-bind").length;
   const signed = rows.filter(row => row.status === "signed").length;
   const reasons = new Set<string>();
   for (const row of rows) {
-    if (row.status !== "failed" || !(row.error instanceof GameRecordRequestError)) continue;
+    if (row.status !== "failed") continue;
+    if (!(row.error instanceof GameRecordRequestError)) {
+      const error = row.error;
+      const reason = error instanceof CaptchaBusinessRejectedError ? $t("lib.game-checkin-commands.text_68da06d2ec", { officialClient }) :
+        error instanceof HoyoRequestError && error.code === "transport" ? $t("lib.game-checkin-commands.network") :
+        error instanceof HoyoRequestError && error.code === "response" ? $t("lib.game-checkin-commands.response") :
+        error instanceof HoyoRequestError && (error.code === "api" || error.code === "http") ? $t("lib.game-checkin-commands.request") :
+        $t("lib.game-checkin-commands.text_83f284063b");
+      const details = httpDetails(error);
+      reasons.add(details ? `${reason}（${details}）` : reason);
+      continue;
+    }
     reasons.add({ risk: $t("lib.game-checkin-commands.text_68da06d2ec", { "officialClient": officialClient }), expired: $t("lib.game-checkin-commands.text_18cfa9fd55"), "rate-limited": $t("lib.game-checkin-commands.text_4ca522dfe8"),
       account: $t("lib.game-checkin-commands.text_0adc48c24f") }[row.error.reason]);
   }
@@ -136,7 +156,7 @@ function outcome(rows: readonly GameCheckinResult[], officialClient = $t("lib.ga
   if (failed || firstBind) return {
     label: failed ? $t("lib.game-checkin-commands.text_28384d7afd") : $t("lib.game-checkin-commands.text_08fcbb5ef4"),
     reason: [...unsent, ...(signed ? [$t("lib.game-checkin-commands.text_d24d228628", { "signed": signed })] : [])].join("，") || $t("lib.game-checkin-commands.text_83f284063b"),
-    genericFailure: unsent.length === 0 && signed === 0,
+    genericFailure: reasons.size === 1 && reasons.has($t("lib.game-checkin-commands.text_83f284063b")) && !firstBind && !signed,
   };
   return { label: signed ? $t("lib.game-checkin-commands.text_053461ce86") : $t("lib.game-checkin-commands.text_f28461bb49"), genericFailure: false };
 }
@@ -216,6 +236,8 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
       const solver = getDefaultCaptchaSolver();
       if (solver && error instanceof GameCheckinChallengeError) {
         let first = true;
+        let challengeReads = 0, proofChecks = 0;
+        let phase = "start";
         const solved = await solver.run<"already" | "accepted">({
           signal, verify: verifyCurrent, context: { qq: source.qq, profileId: source.profileId },
           allowManual,
@@ -224,6 +246,8 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
             : event.type === "automatic" ? $t("lib.game-checkin-commands.text_3fc0689653", { "label": label })
             : event.type === "accepted" ? $t("lib.game-checkin-commands.text_1787d8c657") : $t("lib.game-checkin-commands.text_0e80a9f1c5")) : undefined,
           async challenge() {
+            challengeReads++;
+            phase = "challenge";
             if (first) { first = false; return error.challenge; }
             const state = await client.fetchCnGameCheckinInfo(source, { signal, recoverCookie: false });
             await verifyCurrent();
@@ -238,6 +262,8 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
             }
           },
           async accept(proof, challenge) {
+            proofChecks++;
+            phase = "accept";
             if (challenge.captchaVersion === 4) {
               if (!("captchaVersion" in proof) || proof.captchaVersion !== 4 || proof.captchaId !== challenge.captchaId) return { accepted: false };
             } else if (!("validate" in proof)) return { accepted: false };
@@ -257,6 +283,12 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
               throw rejected;
             }
           },
+        }).then(result => {
+          console.info(`[checkin-verification] game=${source.game} challenges=${challengeReads} checks=${proofChecks} result=${result.ok ? "accepted" : "failed"}`);
+          return result;
+        }, failure => {
+          console.warn(`[checkin-verification] game=${source.game} challenges=${challengeReads} checks=${proofChecks} lastPhase=${phase} result=interrupted ${httpDetails(failure)}`);
+          throw failure;
         });
         if (solved.ok) return solved.value;
         throw error;
@@ -440,6 +472,12 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
             started = true;
           },
         });
+        if ((result.status === "failed" || result.status === "unconfirmed") && result.error) {
+          const error = result.error;
+          const code = error instanceof GameRecordRequestError ? error.reason : error instanceof HoyoRequestError ? error.code : "unknown";
+          const stage = !started ? "info" : result.status === "failed" ? "submit" : "confirm";
+          console.warn(`[checkin] game=${legacyGame ?? "overseas"} stage=${stage} result=${result.status} code=${code} ${httpDetails(error)}`);
+        }
         if (owner && started) {
           const state = result.status === "signed" || result.status === "already" ? "confirmed" :
             result.status === "unconfirmed" ? "unconfirmed" : "rejected";
@@ -671,7 +709,7 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
             results.push(result);
             count(result.status);
           }
-          const finished = outcome(results);
+          const finished = gameCheckinOutcome(results);
           row.game = finished.label;
           if (finished.reason) notes.push(`${row.label}：${finished.reason}`);
         }
@@ -740,7 +778,7 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
               continue;
             }
             for (const result of results) count(result.status);
-            const finished = outcome(results, "HoYoLAB");
+            const finished = gameCheckinOutcome(results, "HoYoLAB");
             row.game += $t("lib.game-checkin-commands.text_4ea06d53f2", { "label": finished.label });
             if (finished.reason) notes.push($t("lib.game-checkin-commands.text_18df483061", { "label": row.label, "reason": finished.reason }));
           } catch (error) {
@@ -748,7 +786,7 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
             await verifyCurrent();
             row.game += $t("lib.game-checkin-commands.text_c13abbfa86");
             count("failed");
-            const failed = outcome([{ status: "failed", error }], "HoYoLAB");
+            const failed = gameCheckinOutcome([{ status: "failed", error }], "HoYoLAB");
             const reason = failed.reason;
             notes.push($t("lib.game-checkin-commands.text_f8fda39995", { "label": row.label, "value2": failed.genericFailure ? $t("lib.game-checkin-commands.text_f6423b8ee8") : reason }));
           } finally {
