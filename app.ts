@@ -1,3 +1,4 @@
+import { checkScheduledResources } from "./lib/scheduled-resources.ts";
 import { createQqBotGuildNotify } from "./lib/adapters/qqbot-guild-notify.ts";
 import { createQqBotExecute } from "./lib/adapters/qqbot-execute.ts";
 import { createQqBotNotices } from "./lib/adapters/qqbot-notices.ts";
@@ -895,6 +896,8 @@ if (import.meta.main) {
   async function requestScheduledUpdate() {
     if (stopping || !plugins) return;
     const signal = lifecycle.signal;
+    await checkScheduledResources(root, signal, commands.hasModule("@lotus-yunzai/media"));
+    if (signal.aborted || stopping) return;
     const targets = processOwnerTargets(masterPermissions.botIds().slice(0, managedUpdateScheduledBotLimit));
     const botIds = targets.filter((target) => target.adapter === undefined).map((target) => target.botId);
     const milkyBotIds = targets.filter((target) => target.adapter === "milky").map((target) => target.botId);
