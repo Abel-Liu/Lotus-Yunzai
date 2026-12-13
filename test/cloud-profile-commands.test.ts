@@ -199,5 +199,19 @@ test("pending opt-in warns the owner, rejects delegation and does not initiate a
   expect(writes).toHaveLength(0);
   await module.fallback!(message, context(message, { reply(value) { hints.push(value); return true; } }));
   expect(writes).toEqual([["42", 2, "r1", "genshin", true]]);
-  expect(hints[0]).toContain("私聊绑定");
+  expect(hints[0]).toContain("云游戏自动登录");
+});
+
+test("explicit cloud enable invokes automatic login for the authenticated owner after saving consent",async()=>{
+ const trace:string[]=[];
+ const module=cloudProfileCommands({signal:new AbortController().signal,
+ readProfile:async()=>({loggedIn:true,enabled:true,revision:"r"}),
+ setEnabled:async(qq,id,_revision,game,enabled)=>{trace.push(`save/${qq}/${id}/${game}/${enabled}`);return{pendingBinding:true}},
+ activate:async(qq,id,game,signal,verify)=>{signal.throwIfAborted();await verify();trace.push(`login/${qq}/${id}/${game}`)},
+ saveToken:async()=>{throw Error("manual token binding unexpected")},viewProfile:()=>"saved"});
+ expect(await module.fallback!("#开启云原神签到2",context("#开启云原神签到2"))).toBe("saved");
+ expect(trace).toEqual(["save/42/2/genshin/true","login/42/2/genshin"]);
+ trace.length=0;
+ await module.fallback!("#关闭云原神签到2",context("#关闭云原神签到2"));
+ expect(trace).toEqual(["save/42/2/genshin/false"]);
 });

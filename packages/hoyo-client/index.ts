@@ -1,3 +1,5 @@
+import { fetchCloudGameToken } from "./cloud-auth.ts";
+export { fetchCloudGameToken, CloudAuthError, type DomesticCloudGame } from "./cloud-auth.ts";
 import { observeGachaTransport } from './gacha-diagnostics.ts';
 import { createTranslator as createTextTranslator } from "../i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
@@ -810,6 +812,9 @@ export function createHoyoClient(
     },
     openHoYoLabNxxCheckin(source: HoYoLabGenshinCheckinSource, options: Parameters<typeof openHoYoLabNxxCheckin>[2]) {
       return openHoYoLabNxxCheckin(source, transport, options);
+    },
+    fetchCloudGameToken(context: Parameters<typeof fetchCloudGameToken>[0], game: Parameters<typeof fetchCloudGameToken>[1], options: Parameters<typeof fetchCloudGameToken>[3]) {
+      return fetchCloudGameToken(context, game, transport, options);
     },
     readCloudGenshinWallet(token: string, options: Parameters<typeof readCloudGenshinWallet>[2]) {
       return readCloudGenshinWallet(token, transport, options);

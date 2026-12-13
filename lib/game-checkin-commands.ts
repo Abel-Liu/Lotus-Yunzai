@@ -1,3 +1,4 @@
+import { readAuthorizedCloudWallet } from "./cloud-game-session.ts";
 import { createTranslator as createTextTranslator } from "../packages/i18n/index.ts";
 import messageCatalog from "../i18n/zh-CN.json";
 const $t = createTextTranslator("core", messageCatalog.messages);
@@ -5,7 +6,7 @@ import { CaptchaBusinessRejectedError, getDefaultCaptchaSolver, withoutReadRetri
 import { createHash } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
 import { createProfileStore, MAX_PROFILE_ID, ProfileError, profileCookieAccountId, type ProfileAccountContext } from "@lotus-yunzai/account";
-import { BbsCheckinRequestError, CloudGenshinWalletError, CloudZzzWalletError, createProfileHoyoClient, GameCheckinChallengeError, GameRecordRequestError,
+import { CloudAuthError, BbsCheckinRequestError, CloudGenshinWalletError, CloudZzzWalletError, createProfileHoyoClient, GameCheckinChallengeError, GameRecordRequestError,
   HoyoRequestError, type BbsCheckinForum, type BbsMissionState, type CnGameCheckinSource } from "@lotus-yunzai/hoyo-client";
 import { renderCheckinReceiptCard, type CheckinReceiptCardModel } from "@lotus-yunzai/skia/checkin-receipt";
 import type { CheckinAuditEntry, createCheckinAudit } from "./checkin-audit.ts";
@@ -806,22 +807,24 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
         for (const wallet of wallets) {
           const { game, token } = wallet;
           const name = game === "genshin-os" ? $t("lib.game-checkin-commands.text_801ae69555") : game === "genshin" ? $t("lib.game-checkin-commands.text_8d17468984") : $t("lib.game-checkin-commands.text_6e50693925");
-          if (!token) {
+          if (!token && (game === "genshin-os" || !(await profiles.cloudGameSession(qq, profileId, game)).autoAuth)) {
             count("failed");
             notes.push(game === "genshin-os" ? $t("lib.game-checkin-commands.text_6352502f5c") : $t("lib.game-checkin-commands.text_9a361d5730", { "name": name }));
             continue;
           }
           try {
             const options = { signal, verifyProfile: verifyCurrent };
-            if (wallet.game === "genshin-os") {
+            if (game === "genshin-os") {
               const { language, deviceId, deviceModel, androidVersion } = wallet;
               const state = await client.readInternationalCloudGenshinWallet(token, { ...options, language, deviceId, deviceModel, androidVersion });
               await verifyCurrent();
               balances.push($t("lib.game-checkin-commands.text_22ffd657be", { "name": name, "value2": minutes(state.freeTimeMinutes), "value3": minutes(state.grantedMinutes) }));
             } else {
-              const state = game === "genshin"
-                ? await client.readCloudGenshinWallet(token, { ...options, browserDeviceId: cloudDeviceId })
-                : await client.readCloudZzzWallet(token, options);
+              const result = await readAuthorizedCloudWallet(profiles, client, qq, profileId, game, {
+                ...options, revision, browserDeviceId: cloudDeviceId,
+              });
+              revision = result.revision;
+              const state = result.wallet;
               await verifyCurrent();
               if (game === "zzz") cloudHasZzz = true;
               balances.push($t("lib.game-checkin-commands.text_22ffd657be", { "name": name, "value2": minutes(state.freeTimeMinutes), "value3": minutes(state.grantedMinutes) }));
@@ -829,7 +832,9 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
           } catch (error) {
             await verifyCurrent();
             count("failed");
-            if ((error instanceof CloudGenshinWalletError || error instanceof CloudZzzWalletError) && error.reason === "expired") {
+            if (error instanceof CloudAuthError) {
+              notes.push($t("lib.cloud-profile-commands.auth-error", { stage: error.stage, reason: error.reason }));
+            } else if ((error instanceof CloudGenshinWalletError || error instanceof CloudZzzWalletError) && error.reason === "expired") {
               notes.push(game === "genshin-os" ? $t("lib.game-checkin-commands.text_e340225c62") : error.message);
             } else if (error instanceof HoyoRequestError && error.code === "invalid-input") {
               notes.push(game === "genshin-os" ? error.message : $t("lib.game-checkin-commands.text_90247ab1b7", { "name": name }));

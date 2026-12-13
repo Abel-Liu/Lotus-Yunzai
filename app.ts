@@ -1,3 +1,4 @@
+import { activateCloudGame } from "./lib/cloud-game-session.ts";
 import { checkScheduledResources } from "./lib/scheduled-resources.ts";
 import { createQqBotGuildNotify } from "./lib/adapters/qqbot-guild-notify.ts";
 import { createQqBotExecute } from "./lib/adapters/qqbot-execute.ts";
@@ -3576,7 +3577,7 @@ if (import.meta.main) {
               await verifyLogin();
               throw conflict();
             }
-            const updated = await this.read(target, signal, verifyLogin);
+            let updated = await this.read(target, signal, verifyLogin);
             if (updated.revision !== saved.revision) throw conflict();
             if (saved.changed && current.enabled !== updated.enabled && checkinRuntime) {
               const runtime = checkinRuntime;
@@ -3589,6 +3590,17 @@ if (import.meta.main) {
                 } else await runtime.reconcileExistingPlans();
               } catch {
                 console.warn($t("app.text_559c5a04da"));
+              }
+            }
+            for (const game of ["genshin", "zzz"] as const) {
+              if (!current.cloud[game] && updated.cloud[game]) {
+                try {
+                  await activateCloudGame(checkinProfiles, createProfileHoyoClient(checkinProfiles, hoyoTransport), qq, profileId, game, signal, verifyLogin);
+                } catch {
+                  await verifyLogin();
+                  throw new MiyousheSettingsError(503, $t("lib.cloud-profile-commands.pending-binding"));
+                }
+                updated = await this.read(target, signal, verifyLogin);
               }
             }
             return updated;
@@ -3605,6 +3617,7 @@ if (import.meta.main) {
     commands.registerModule(cloudProfileCommands({
       signal: lifecycle.signal, viewProfile, readProfile: checkinProfiles.checkinSettings, setEnabled: checkinProfiles.setCloudGameEnabled,
       saveToken: checkinProfiles.saveCloudToken,
+      activate: (qq, id, game, signal, verify) => activateCloudGame(checkinProfiles, createProfileHoyoClient(checkinProfiles, hoyoTransport), qq, id, game, signal, verify),
     }));
     commands.registerModule(gameCheckin);
     commands.registerModule(checkinAuditCommands(checkinAudit, lifecycle.signal));

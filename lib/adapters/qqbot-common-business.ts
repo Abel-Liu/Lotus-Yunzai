@@ -1,3 +1,4 @@
+import { activateCloudGame } from "../cloud-game-session.ts";
 import { dailyNoteCommands } from "../daily-note.ts";
 import { createTranslator } from "../../packages/i18n/index.ts";
 import commonMessageCatalog from "../../i18n/zh-CN.json";
@@ -200,7 +201,7 @@ export function createQqBotCommonBusiness(options: QqBotCommonBusinessOptions) {
     deviceCommands(undefined, signal, (id, context) => viewProfile(id, context), undefined, { transport: transport, profileScope: scope }),
     hoyoLabProfileCommands(undefined, signal, { viewProfile, transport: transport, profileScope: scope }),
     cloudProfileCommands({ signal, viewProfile, readProfile: profiles.checkinSettings, saveToken: profiles.saveCloudToken,
-      setEnabled: profiles.setCloudGameEnabled, transport: transport, profileScope: scope }),
+      setEnabled: profiles.setCloudGameEnabled, activate: (qq, id, game, active, verify) => activateCloudGame(profiles, createProfileHoyoClient(profiles, transport), qq, id, game, active, verify), transport: transport, profileScope: scope }),
     redeemCodeCommands(previewOptions, previewSource, { profiles, signal, profileScope: scope, canRegister: accepts, hasHistory: preview.hasHistory, beforeEnable: enableRedeem, afterConfigure: afterRedeem }, manual, availableSource), checkin];
   return { modules, defaults, checkin, schedules, audit, scheduler, preview, international, available, signal,
     async dispatchNamed(message: string, context: MessageFallbackContext) {

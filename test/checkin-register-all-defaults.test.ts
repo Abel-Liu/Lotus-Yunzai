@@ -202,19 +202,19 @@ test('a domestic profile with only verified overseas activity credentials is rec
   const settings = await store.checkinSettings('42', 1);await store.setCheckinEnabled('42', 1, settings.revision, true);checkAll(await read(path), true);
 }, { ...original, games: { ...original.games, os: { ...verifiedOs, cookie: '' } } }));
 
-test("web and chat save an unbound selection without scheduling an empty wallet", () => fixture(async (store) => {
+test("web and chat opt in to automatic login without changing other games", () => fixture(async (store) => {
   const initial = await store.webCheckinSettings("42", 1);
   expect(initial.cloud).toEqual({ genshin: false, zzz: false });
   const saved = await store.setWebCheckinSettings("42", 1, initial.revision, {
     ...initial, cloud: { genshin: false, zzz: true },
   });
   expect((await store.webCheckinSettings("42", 1)).cloud.zzz).toBe(true);
-  expect((await store.cloudCheckin("42", 1)).wallets).toEqual([]);
+  expect((await store.cloudCheckin("42", 1)).wallets).toEqual([{ game: "zzz", token: "" }]);
   const off = await store.setCloudGameEnabled("42", 1, saved.revision, "zzz", false);
   expect((await store.webCheckinSettings("42", 1)).cloud.zzz).toBe(false);
   const on = await store.setCloudGameEnabled("42", 1, off.revision, "zzz", true);
   expect(on.pendingBinding).toBe(true);
-  expect((await store.cloudCheckin("42", 1)).wallets).toEqual([]);
+  expect((await store.cloudCheckin("42", 1)).wallets).toEqual([{ game: "zzz", token: "" }]);
   await store.saveCloudToken("42", 1, on.revision, "zzz", "fixture");
   expect((await store.cloudCheckin("42", 1)).wallets).toEqual([{ game: "zzz", token: "fixture" }]);
 }));

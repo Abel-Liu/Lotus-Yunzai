@@ -5,7 +5,7 @@ import { createTranslator as createTextTranslator } from "../packages/i18n/index
 import messageCatalog from "../i18n/zh-CN.json";
 const $t = createTextTranslator("core", messageCatalog.messages);
 import { MAX_PROFILE_ID, ProfileError } from "@lotus-yunzai/account";
-import { CloudGenshinWalletError, CloudZzzWalletError, HoyoRequestError, normalizeCloudGenshinComboToken,
+import { CloudAuthError, CloudGenshinWalletError, CloudZzzWalletError, HoyoRequestError, normalizeCloudGenshinComboToken,
   normalizeCloudZzzComboToken, readCloudGenshinWallet, readCloudZzzWallet } from "@lotus-yunzai/hoyo-client";
 import type { CommandContext, CommandModule, CommandReply, MessageFallbackContext } from "./commands.ts";
 
@@ -22,6 +22,7 @@ interface CloudProfileCommandsOptions {
   readonly readProfile: (qq: string, profileId: number) => Promise<{ readonly loggedIn: boolean; readonly revision: string; readonly enabled?: boolean }>;
   readonly saveToken: (qq: string, profileId: number, revision: string, game: CloudGame, token: string, signal: AbortSignal) => Promise<unknown>;
   readonly setEnabled: (qq: string, profileId: number, revision: string, game: CloudGame, enabled: boolean) => Promise<void | { readonly pendingBinding: boolean }>;
+  readonly activate?: (qq: string, id: number, game: CloudGame, signal: AbortSignal, verify: () => Promise<void>) => Promise<unknown>;
   readonly viewProfile: (profileId: number, context: CommandContext) => CommandReply | Promise<CommandReply>;
   readonly readWallet?: typeof readCloudGenshinWallet;
   readonly readZzzWallet?: typeof readCloudZzzWallet;
@@ -96,7 +97,7 @@ export function createCloudGenshinWalletQuery({
   };
 }
 
-export function cloudProfileCommands({
+export function cloudProfileCommands({ activate,
   signal, readProfile, saveToken, setEnabled, viewProfile, readWallet = readCloudGenshinWallet, readZzzWallet = readCloudZzzWallet, profileScope, transport = fetch,
 }: CloudProfileCommandsOptions): CommandModule {
   signal = profileScope ? AbortSignal.any([signal, profileScope.signal]) : signal;
@@ -176,13 +177,16 @@ export function cloudProfileCommands({
         await identity!.verify();
         const result = await setEnabled(qq, id, current.revision, label === "原神" ? "genshin" : "zzz", enabled);
         saved = true;
-        if (enabled && !signal.aborted && result?.pendingBinding) {
+        if (enabled && !signal.aborted && activate) {
+          await activate(qq, id, label === "原神" ? "genshin" : "zzz", signal, identity!.verify);
+        } else if (enabled && !signal.aborted && result?.pendingBinding) {
           await context.reply?.($t("lib.cloud-profile-commands.pending-binding"));
         }
         if (enabled && current.enabled === false && !signal.aborted) await context.reply?.(commonCheckinRegistrationHint);
         if (!signal.aborted) return await viewProfile(id, context);
       } catch (error) {
         if (signal.aborted) return;
+        if (saved && error instanceof CloudAuthError) return $t("lib.cloud-profile-commands.auth-error", { stage: error.stage, reason: error.reason });
         if (saved) return $t("lib.cloud-profile-commands.text_998c47c16c", { "id": id });
         if (missing(error)) return $t("lib.cloud-profile-commands.text_62b08191fe", { "id": id });
         if (error instanceof ProfileError && error.code === "changed") return $t("lib.cloud-profile-commands.text_3ddebc59b1");
