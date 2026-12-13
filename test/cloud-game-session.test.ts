@@ -44,14 +44,14 @@ test("manual cloud sessions do not grant automatic logins",()=>fixture(async(s,p
  expect(logins).toBe(0);
 }));
 
-test("normal scheduled checkin acquires both cloud sessions and keeps its revision current", async () => {
+test("normal scheduled checkin acquires all cloud sessions and keeps its revision current", async () => {
  const {gameCheckinCommands}=await import("../lib/game-checkin-commands");
  const root=await mkdtemp(join(tmpdir(),"lotus-cloud-schedule-"));
  const file=join(root,"42.yaml");
  try {
  await writeFile(file,Bun.YAML.stringify({enabled:true,user:{qq:"42"},profile:{id:1},
  account:{cookie:"account_id=77;cookie_token=fixture",stuid:"77",ltuid:"77",stoken:"v2_fixture",mid:"m"},device:{id:"fixture-device",bound:true},
- games:{cn:{enable:false}},cloud_games:{cn:{genshin:{enable:true,auto_auth:true},zzz:{enable:true,auto_auth:true}}}}));
+ games:{cn:{enable:false}},cloud_games:{cn:{genshin:{enable:true,auto_auth:true},zzz:{enable:true,auto_auth:true},starrail:{enable:true,auto_auth:true}}}}));
  const calls:string[]=[];
  const module=gameCheckinCommands(root,new AbortController().signal,{transport:async(url)=>{
   calls.push(url.hostname+url.pathname);
@@ -65,11 +65,12 @@ test("normal scheduled checkin acquires both cloud sessions and keeps its revisi
  const result=await module.runScheduled("42",1,{date:"2026-12-13",signal:new AbortController().signal,verifyDay(){}});
  expect(result.status).toBe("complete");
  if(result.status==="complete")expect(result.ok).toBe(true);
- expect(calls.filter(x=>x.endsWith("createQRLogin"))).toHaveLength(2);
- expect(calls.filter(x=>x.includes("wallet"))).toHaveLength(2);
+ expect(calls.filter(x=>x.endsWith("createQRLogin"))).toHaveLength(3);
+ expect(calls.filter(x=>x.includes("wallet"))).toHaveLength(3);
  const store=createProfileStore(root);
  expect((await store.cloudGameSession("42",1,"genshin")).token).toContain("bi=hk4e_cn");
  expect((await store.cloudGameSession("42",1,"zzz")).token).toContain("bi=nap_cn");
+ expect((await store.cloudGameSession("42",1,"starrail")).token).toContain("bi=hkrpg_cn");
  }finally{await rm(root,{recursive:true,force:true})}
 });
 

@@ -2,7 +2,7 @@ import { createProfileStore, ProfileError } from "@lotus-yunzai/account";
 import { CloudGenshinWalletError, CloudZzzWalletError, createProfileHoyoClient, type DomesticCloudGame } from "@lotus-yunzai/hoyo-client";
 
 type Store = Pick<ReturnType<typeof createProfileStore>, "cloudGameSession" | "saveCloudGameSession" | "credentialRefreshScope">;
-type Client = Pick<ReturnType<typeof createProfileHoyoClient>, "fetchCloudGameToken" | "readCloudGenshinWallet" | "readCloudZzzWallet">;
+type Client = Pick<ReturnType<typeof createProfileHoyoClient>, "fetchCloudGameToken" | "readCloudGenshinWallet" | "readCloudZzzWallet" | "readCloudStarrailWallet">;
 const active = new Set<string>();
 
 export async function readAuthorizedCloudWallet(profiles: Store, client: Client,
@@ -23,6 +23,7 @@ export async function readAuthorizedCloudWallet(profiles: Store, client: Client,
     await verify();
     let token = current.token;
     const read = (token: string) => game === "genshin" ? client.readCloudGenshinWallet(token, { ...options, verifyProfile: verify })
+      : game === "starrail" ? client.readCloudStarrailWallet(token, { signal: options.signal, verifyProfile: verify })
       : client.readCloudZzzWallet(token, { signal: options.signal, verifyProfile: verify });
     if (token) {
       try {

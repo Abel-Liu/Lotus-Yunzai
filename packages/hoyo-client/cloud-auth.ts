@@ -5,10 +5,12 @@ import { passportAppHeaders } from "./passport-qr.ts";
 import { readGameRecordPayload } from "./game-record.ts";
 import { HoyoRequestError } from "./errors.ts";
 
-export type DomesticCloudGame = "genshin" | "zzz";
+export type DomesticCloudGame = "genshin" | "zzz" | "starrail";
 // Public cloud client protocol parameters, not user credentials.
 // Marchen-orz/MiyoQian fc49497c860b504bcffe05a8c3c37f7f6659b3fa.
 const games = {
+  // Official sr cloud combo-web.7d4a7ffa.js public client configuration.
+  starrail: { biz: "hkrpg_cn", app: 8, passport: "c90mr1bwo2rk", signingKey: "4650f3a396d34d576c3d65df26415394", sdk: "https://hkrpg-sdk.mihoyo.com" },
   genshin: { biz: "hk4e_cn", app: 4, passport: "c76ync6mutq8", signingKey: "d0d3a7342df2026a70f650b907800111", sdk: "https://hk4e-sdk.mihoyo.com" },
   zzz: { biz: "nap_cn", app: 12, passport: "d47umitaylmo", signingKey: "8844b676f3268c082a56021d9f47a206", sdk: "https://nap-sdk.mihoyo.com" },
 } as const;

@@ -20,3 +20,5 @@ QQ 空间与图片公告已通过独立桥接层的模拟测试；尚未进行�
 - 图鉴状态参考 [AxiuCN/Atlas-Plugin](https://github.com/AxiuCN/Atlas-Plugin/commit/e2bda7853aaf29d01d47abe8cf109e103592b672)（GPL-3.0）的权限设计，由[图鉴模块](plugins/atlas/SOURCES.md)独立实现。
 
 本功能参考[MiyoQian fc49497c860b504bcffe05a8c3c37f7f6659b3fa](https://github.com/Marchen-orz/MiyoQian/commit/fc49497c860b504bcffe05a8c3c37f7f6659b3fa)中cloud_games.py的凭据获取顺序与组合凭据签名逻辑，由TypeScript独立适配实现，共享认证与钱包请求结构，保留上游许可协议[MIT](licenses/MiyoQian-MIT.txt)，所有凭据仅在本地使用且不上传用户凭据。
+
+云星铁实现依据官方 https://sr.mihoyo.com/cloud/ 实际引用的 https://webstatic.mihoyo.com/common/clgm-web-app/sr/js/combo-web.7d4a7ffa.js 与 https://webstatic.mihoyo.com/common/clgm-web-app/sr/js/web.59822cd2.js 公开协议配置，使用 app_id=8 与 hkrpg_cn 参数，兼容既有云原神与云绝区零认证和钱包签到流程，不提交用户 HAR 或登录凭据。

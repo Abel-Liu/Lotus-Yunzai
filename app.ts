@@ -3592,7 +3592,7 @@ if (import.meta.main) {
                 console.warn($t("app.text_559c5a04da"));
               }
             }
-            for (const game of ["genshin", "zzz"] as const) {
+            for (const game of ["genshin", "zzz", "starrail"] as const) {
               if (!current.cloud[game] && updated.cloud[game]) {
                 try {
                   await activateCloudGame(checkinProfiles, createProfileHoyoClient(checkinProfiles, hoyoTransport), qq, profileId, game, signal, verifyLogin);

@@ -78,7 +78,7 @@ test("签到设置同档读写和权限，保留各独立开关并拒绝非受�
     const one = await ticket(1), two = await ticket(2);
     expect(await (await request(two, undefined, { part: "overview" }))?.json()).toMatchObject({ checkinSettingsAvailable: true });
     expect(await (await request(one))?.json()).toEqual({
-      ...initial, canEnable: false, cnEnabled: false, cloudBound: { genshin: false, zzz: false }, osBound: false,
+      ...initial, cloud: { ...initial.cloud, starrail: false }, canEnable: false, cnEnabled: false, cloudBound: { genshin: false, zzz: false, starrail: false }, osBound: false,
     });
     expect(await (await request(two))?.json()).toMatchObject({ osBound: true, os });
     expect((await request(two, undefined, { site: "same-site" }))?.status).toBe(403);

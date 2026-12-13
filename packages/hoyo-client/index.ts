@@ -18,7 +18,7 @@ export { requestDeviceFingerprint, DeviceFingerprintError } from "./device-finge
 import { readGenshinMonthly, type GenshinMonthlyOptions } from "./genshin-monthly.ts";
 import { hasConflictingProfileCookieIdentity, normalizeGameRoles, profileCookieAccountId, profileGames, type Game, type GameRole, type ProfileAccountContext, type ProfileRequestContext, type RefreshedCredentials, createProfileStore } from "@lotus-yunzai/account";
 import { BbsCheckinRequestError, readBbsMissionState, submitBbsCheckin, type BbsCheckinForum } from "./bbs-checkin.ts";
-import { readCloudGenshinWallet, readInternationalCloudGenshinWallet } from "./cloud-genshin-wallet.ts";
+import { readCloudStarrailWallet, readCloudGenshinWallet, readInternationalCloudGenshinWallet } from "./cloud-genshin-wallet.ts";
 import { readCloudZzzWallet } from "./cloud-zzz-wallet.ts";
 import { createCredentialExchange, type HoyoTransport } from "./credentials.ts";
 import { isDailyNoteCookieExpired, readDailyNote, readHoYoLabZzzDailyNote, type DailyNoteOptions, type DailyNoteSnapshot } from "./daily-note.ts";
@@ -70,7 +70,7 @@ import { isZzzTuningCookieExpired, readZzzTuning, readZzzTuningInventory, resolv
 export { readGenshinTeamDamage, type TeamDamagePayload, type TeamDamageRole, type TeamDamageArtifact } from "./genshin-team-damage.ts";
 export { createCredentialExchange };
 export { needsLegacyCookieRepair } from "./credentials.ts";
-export { CloudGenshinWalletError, normalizeCloudGenshinComboToken, readCloudGenshinWallet } from "./cloud-genshin-wallet.ts";
+export { readCloudStarrailWallet, normalizeCloudStarrailComboToken, CloudGenshinWalletError, normalizeCloudGenshinComboToken, readCloudGenshinWallet } from "./cloud-genshin-wallet.ts";
 export { CloudZzzWalletError, normalizeCloudZzzComboToken, readCloudZzzWallet } from "./cloud-zzz-wallet.ts";
 export { HoyoRequestError };
 export { CaptchaBusinessRejectedError, CaptchaResourceBusyError, isCaptchaResourceBusy } from "./errors.ts";
@@ -821,6 +821,9 @@ export function createHoyoClient(
     },
     readInternationalCloudGenshinWallet(token: string, options: Parameters<typeof readInternationalCloudGenshinWallet>[2]) {
       return readInternationalCloudGenshinWallet(token, transport, options);
+    },
+    readCloudStarrailWallet(token: string, options: Parameters<typeof readCloudStarrailWallet>[2]) {
+      return readCloudStarrailWallet(token, transport, options);
     },
     readCloudZzzWallet(token: string, options: Parameters<typeof readCloudZzzWallet>[2]) {
       return readCloudZzzWallet(token, transport, options);

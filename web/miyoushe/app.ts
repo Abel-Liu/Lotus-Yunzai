@@ -87,7 +87,7 @@ interface TrackerForm extends HTMLFormElement {
 type ElementsById = Record<"manual-checkin-start" | "preview-settings-save" | "checkin-settings-save" |
   "refresh" | "logout" | "login-retry" | "shop-previous" | "shop-next" | "tracker-open" | "tracker-submit", HTMLButtonElement> &
   Record<"preview-enabled" | "preview-planet" | "checkin-enabled" | "checkin-notify" | "checkin-community" |
-    "checkin-os-enabled" | "checkin-cloud-genshin" | "checkin-cloud-zzz" | "shop-search", HTMLInputElement> &
+    "checkin-os-enabled" | "checkin-cloud-genshin" | "checkin-cloud-zzz" | "checkin-cloud-starrail" | "shop-search", HTMLInputElement> &
   Record<"preview-games" | "checkin-games" | "checkin-switches" | "checkin-forums" | "checkin-cloud" | "checkin-os", HTMLFieldSetElement> &
   Record<"preview-settings-form" | "checkin-settings-form", HTMLFormElement> &
   Record<"shop-game" | "shop-status", HTMLSelectElement> &
@@ -268,7 +268,7 @@ function renderPreviewSettings(data: MiyoushePreviewSettings) {
 }
 
 const checkinSwitches = ["enabled", "notify", "community"] as const;
-const checkinCloudGames = { genshin: $t("web.miyoushe.app.text_8d17468984"), zzz: $t("web.miyoushe.app.text_6e50693925") };
+const checkinCloudGames = { genshin: $t("web.miyoushe.app.text_8d17468984"), zzz: $t("web.miyoushe.app.text_6e50693925"), starrail: $t("lib.cloud-profile-commands.starrail-label") };
 
 function checkedFlags(fieldset: string, selector = "input") {
   return Object.fromEntries(Array.from(get(fieldset).querySelectorAll<HTMLInputElement>(selector), input => [input.value, input.checked]));
@@ -314,7 +314,7 @@ function renderCheckinSettings(data: CheckinSettings) {
   for (const key of checkinSwitches) get(("checkin-" + key) as `checkin-${typeof checkinSwitches[number]}`).checked = data[key];
   for (const input of get("checkin-games").querySelectorAll("input")) input.checked = data.games[input.value as keyof typeof data.games] === true;
   for (const input of get("checkin-forums").querySelectorAll("input")) input.checked = data.forums.includes(Number(input.value));
-  for (const game of (Object.keys(checkinCloudGames) as (keyof typeof checkinCloudGames)[])) get(("checkin-cloud-" + game) as `checkin-cloud-${keyof typeof checkinCloudGames}`).checked = data.cloud[game];
+  for (const game of (Object.keys(checkinCloudGames) as (keyof typeof checkinCloudGames)[])) get(("checkin-cloud-" + game) as `checkin-cloud-${keyof typeof checkinCloudGames}`).checked = data.cloud[game] === true;
   get("checkin-os-enabled").checked = data.osEnabled;
   for (const input of get("checkin-os").querySelectorAll<HTMLInputElement>('input[name="os"]')) input.checked = data.os[input.value as keyof typeof data.os];
   const messages = [];

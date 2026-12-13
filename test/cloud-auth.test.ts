@@ -6,7 +6,7 @@ const context = { qq: "42", profileId: 1, revision: "r", device: { id: "fixture-
   account: { stuid: "77", ltuid: "77", mid: "fixture-mid", stoken: "v2_fixture", cookie: "", stokenCookie: "", ltoken: "" } } as ProfileAccountContext;
 const ok = (data: unknown, headers?: HeadersInit) => Response.json({retcode:0,data},{headers});
 
-for (const game of ["genshin", "zzz"] as const) test(`cloud ${game} gets only its own ticket and constructs the matching envelope`, async () => {
+for (const game of ["genshin", "zzz", "starrail"] as const) test(`cloud ${game} gets only its own ticket and constructs the matching envelope`, async () => {
   const trace: string[] = [];
   const result = await fetchCloudGameToken(context, game, async (url, init) => {
     trace.push(url.pathname);
@@ -27,13 +27,13 @@ for (const game of ["genshin", "zzz"] as const) test(`cloud ${game} gets only it
     }
     expect(headers.get("Cookie")).toBe("account_id=77");
     expect(headers.get("Cookie")).not.toContain("stoken");
-    expect(body.app_id).toBe(game === "genshin" ? 4 : 12);
-    expect(url.hostname).toBe(game === "genshin" ? "hk4e-sdk.mihoyo.com" : "nap-sdk.mihoyo.com");
+    expect(body.app_id).toBe(game === "genshin" ? 4 : game === "starrail" ? 8 : 12);
+    expect(url.hostname).toBe(game === "genshin" ? "hk4e-sdk.mihoyo.com" : game === "starrail" ? "hkrpg-sdk.mihoyo.com" : "nap-sdk.mihoyo.com");
     return ok({open_id:"fixture-open",combo_token:"fixture-token"});
   }, {verifyProfile: async()=>{}});
   expect(trace).toHaveLength(5);
-  const app = game === "genshin" ? 4 : 12, biz = game === "genshin" ? "hk4e_cn" : "nap_cn";
-  const key = game === "genshin" ? "d0d3a7342df2026a70f650b907800111" : "8844b676f3268c082a56021d9f47a206";
+  const app = game === "genshin" ? 4 : game === "starrail" ? 8 : 12, biz = game === "genshin" ? "hk4e_cn" : game === "starrail" ? "hkrpg_cn" : "nap_cn";
+  const key = game === "genshin" ? "d0d3a7342df2026a70f650b907800111" : game === "starrail" ? "4650f3a396d34d576c3d65df26415394" : "8844b676f3268c082a56021d9f47a206";
   const sig = createHmac("sha256", key).update(`app_id=${app}&channel_id=1&combo_token=fixture-token&open_id=fixture-open`).digest("hex");
   expect(result).toBe(`ai=${app};ci=1;oi=fixture-open;ct=fixture-token;si=${sig};bi=${biz}`);
 });

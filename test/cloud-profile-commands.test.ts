@@ -43,7 +43,7 @@ test("两种云凭据前缀由原生模块识别，只有原认证好友私聊�
   expect(calls).toEqual([]);
 });
 
-test("两种云游戏凭据仅交对应钱包核验并提交当前 QQ 与档案，回执不接收原指令", async () => {
+test("两种云游戏凭据仅交对应时长核验并提交当前 QQ 与档案，回执不接收原指令", async () => {
   const session = new AbortController();
   const lifecycle = new AbortController();
   const steps: unknown[][] = [];
@@ -91,7 +91,7 @@ test("两种云游戏凭据仅交对应钱包核验并提交当前 QQ 与档案�
   }
 });
 
-test("换绑、断线、失效及钱包错误均保留旧配置", async () => {
+test("换绑、断线、失效及时长错误均保留旧配置", async () => {
   for (const mode of ["changed", "disconnect", "expired", "transport"] as const) {
     const session = new AbortController();
     let current = true;
@@ -115,7 +115,7 @@ test("换绑、断线、失效及钱包错误均保留旧配置", async () => {
     const reply = await native.fallback!(genshin, context(genshin, { privateCredentialSignal: session.signal }));
     expect(reply).toBe({
       changed: "档案已变更，请重新绑定云原神凭据。", disconnect: undefined,
-      expired: "云原神凭据已失效，请在官方客户端重新登录后绑定。", transport: "暂时无法读取云原神钱包，档案未更新。",
+      expired: "云原神凭据已失效，请在官方客户端重新登录后绑定。", transport: "暂时无法读取云原神时长，档案未更新。",
     }[mode]);
     expect(saved).toBe(0);
     expect(reads).toBe(1);
@@ -150,7 +150,7 @@ test("云原神和云绝区零的旧开关只更新当前档案旗标", async ()
   ]);
 });
 
-test("国服云钱包查询只读指定档案，换绑或连接关闭时零请求", async () => {
+test("国服云时长查询只读指定档案，换绑或连接关闭时零请求", async () => {
   const lifecycle = new AbortController();
   let revision = "r1";
   const checked: [string, number][] = [];
@@ -177,7 +177,7 @@ test("国服云钱包查询只读指定档案，换绑或连接关闭时零请�
   expect(await run()).toContain("档案已变更");
   expect(fetched).toBe(0);
   revision = "r1";
-  expect(await run()).toBe("云原神钱包 · 档案 2\n米云币：0\n免费时长：0 分钟\n总时长：0 分钟");
+  expect(await run()).toBe("云原神时长 · 档案 2\n米云币：0\n免费时长：0 分钟\n总时长：0 分钟");
   lifecycle.abort();
   expect(await run()).toBeUndefined();
   expect(checked).toEqual([["42", 2], ["42", 2]]);
@@ -214,4 +214,15 @@ test("explicit cloud enable invokes automatic login for the authenticated owner 
  trace.length=0;
  await module.fallback!("#关闭云原神签到2",context("#关闭云原神签到2"));
  expect(trace).toEqual(["save/42/2/genshin/false"]);
+});
+
+for(const name of ["星铁","星穹铁道"])test(`cloud ${name} toggle selects the starrail session only`,async()=>{
+ const writes:unknown[]=[];
+ const module=cloudProfileCommands({signal:new AbortController().signal,
+ readProfile:async()=>({loggedIn:true,enabled:true,revision:"r"}),
+ setEnabled:async(...args)=>{writes.push(args);return {pendingBinding:false}},
+ saveToken:async()=>{},viewProfile:()=>"ok"});
+ const message=`#开启云${name}签到2`;
+ expect(await module.fallback!(message,context(message))).toBe("ok");
+ expect(writes).toEqual([["42",2,"r","starrail",true]]);
 });

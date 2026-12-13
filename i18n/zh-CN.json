@@ -177,7 +177,7 @@
       "source": "lib/checkin-scheduler.ts"
     },
     "lib.cloud-profile-commands": {
-      "description": "处理云游戏（云原神、云绝区零）凭据绑定、钱包查询及开关设置等档案指令",
+      "description": "处理云游戏（云原神、云绝区零）凭据绑定、时长查询及开关设置等档案指令",
       "source": "lib/cloud-profile-commands.ts"
     },
     "lib.command-delegation": {
@@ -1174,6 +1174,8 @@
     }
   },
   "messages": {
+    "lib.game-checkin-commands.cloud-title": "云游戏时长签到汇总",
+    "lib.cloud-profile-commands.starrail-label": "云星穹铁道",
     "optional-adapter.selection": "\n可选协议依赖：0 保持现状（首次仅内置 OneBot/Milky），1 QQBot/QQ频道，2 ICQQ，3 两者都装。\nICQQ 需要已配置私有包访问权限；这里只安装依赖，不登录账号。\n请选择 [0]：",
     "optional-protocol.identity": "协议：{adapter}\n实例：{instance}\n应用：{account}\n场景：{scene}\n本人身份：{actor}\n当前会话：{conversation}\n所属频道：{parent}",
     "qqbot-profile.game-gs": "原神",
@@ -2074,16 +2076,16 @@
     "lib.cloud-profile-commands.text_1df5509062": "档案 {id} 的国服云原神凭据无效，请在私聊重新绑定。",
     "lib.cloud-profile-commands.text_3dd62228d2": "档案编号须在 1 到 255 之间。",
     "lib.cloud-profile-commands.text_3ddebc59b1": "档案设置已变化，请重试。",
-    "lib.cloud-profile-commands.text_4f62054abe": "云原神钱包 · 档案 {id}",
+    "lib.cloud-profile-commands.text_4f62054abe": "云原神时长 · 档案 {id}",
     "lib.cloud-profile-commands.text_5073be696b": "档案 {id} 尚未绑定国服云原神凭据。",
     "lib.cloud-profile-commands.text_62b08191fe": "请先登录档案 {id}。",
-    "lib.cloud-profile-commands.text_714c85fc19": "暂时无法读取{name}钱包，档案未更新。",
+    "lib.cloud-profile-commands.text_714c85fc19": "暂时无法读取{name}时长，档案未更新。",
     "lib.cloud-profile-commands.text_7c33007d93": "免费时长：{freeTimeMinutes} 分钟",
-    "lib.cloud-profile-commands.text_8651fb2117": "档案已变更，请重新查询云原神钱包。",
+    "lib.cloud-profile-commands.text_8651fb2117": "档案已变更，请重新查询云原神时长。",
     "lib.cloud-profile-commands.text_8a1edc5158": "档案已变更。",
     "lib.cloud-profile-commands.text_8be4d0e378": "米云币：{cloudCoins}",
     "lib.cloud-profile-commands.text_998c47c16c": "档案 {id} 的云游戏设置已保存，暂时无法显示资料卡。",
-    "lib.cloud-profile-commands.text_a23b62d4a1": "暂时无法查询云原神钱包。",
+    "lib.cloud-profile-commands.text_a23b62d4a1": "暂时无法查询云原神时长。",
     "lib.cloud-profile-commands.text_b4fd89d4a0": "请从当前连接的机器人好友私聊绑定{name}凭据。",
     "lib.cloud-profile-commands.text_b8b7673a92": "请勿在群聊或终端发送云游戏凭据。",
     "lib.cloud-profile-commands.text_c8a7010d74": "档案 {id} 的{name}凭据已保存，暂时无法显示资料卡。",
@@ -5134,7 +5136,7 @@
     "lib.panel-status-settings.network-interface.label": "监控网卡",
     "lib.panel-status-settings.network-interface.hint": "指定单独统计的网卡名称（支持虚拟网卡）；留空或网卡不存在时回退为物理网卡汇总，修改后需重启监控生效",
     "lib.game-checkin-commands.qqbot-display-name": "QQBot 用户",
-    "lib.common-checkin-subscription.cloud-hint": "如需为当前账号开启自动云游戏登录授权，可发送 #开启云原神签到{suffix} 或 #开启云绝区零签到{suffix}，也可在网页端勾选对应选项。",
+    "lib.common-checkin-subscription.cloud-hint": "云游戏签到默认关闭，需本人单独授权开启，原神、绝区零、星穹铁道均可在网页勾选或发送 #开启云原神签到{suffix}、#开启云绝区零签到{suffix}、#开启云星铁签到{suffix} 开启。",
     "lib.cloud-profile-commands.auth-error": "云游戏自动凭据在{stage}阶段失败，原因为{reason}。若提示米游社登录失效请重新登录，若触发风控或验证请前往官方客户端处理。",
     "lib.cloud-profile-commands.pending-binding": "云游戏自动登录尚未完成，请稍后再试，若米游社凭据已失效请先重新登录。",
     "lib.common-checkin-subscription.registration-hint": "此档案尚未注册自动签到；请发送 #注册自动签到 后再自动执行。",

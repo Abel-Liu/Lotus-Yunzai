@@ -218,7 +218,7 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
     try {
       const detail: CheckinReceiptCardModel["detail"] = notes.length
         ? { title: $t("lib.game-checkin-commands.text_28384d7afd"), message: [notes.join("\n").slice(0, 180), cloud].filter(Boolean).join("\n") }
-        : extras ? { title: points ? $t("lib.game-checkin-commands.text_3f1ac515d8") : cloudHasZzz ? $t("lib.game-checkin-commands.text_0e1f644c82") : $t("lib.game-checkin-commands.text_8d17468984"), message: extras } : undefined;
+        : extras ? { title: points ? $t("lib.game-checkin-commands.text_3f1ac515d8") : cloudHasZzz ? $t("lib.game-checkin-commands.cloud-title") : $t("lib.game-checkin-commands.text_8d17468984"), message: extras } : undefined;
       const { png } = await renderReceipt({ displayName: profileScope && settings.displayName.includes(profileScope.owner)
         ? $t("lib.game-checkin-commands.qqbot-display-name") : settings.displayName, profileId, rows, detail },
         { resourceDirectory: Bun.env.LOTUS_PASSPORT_QR_RESOURCES?.trim() || undefined });
@@ -806,7 +806,7 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
         const minutes = (value?: number) => value === undefined ? $t("lib.game-checkin-commands.text_4d8c1c5b42") : $t("lib.game-checkin-commands.text_e39df381b0", { "value": value });
         for (const wallet of wallets) {
           const { game, token } = wallet;
-          const name = game === "genshin-os" ? $t("lib.game-checkin-commands.text_801ae69555") : game === "genshin" ? $t("lib.game-checkin-commands.text_8d17468984") : $t("lib.game-checkin-commands.text_6e50693925");
+          const name = game === "genshin-os" ? $t("lib.game-checkin-commands.text_801ae69555") : game === "starrail" ? $t("lib.cloud-profile-commands.starrail-label") : game === "genshin" ? $t("lib.game-checkin-commands.text_8d17468984") : $t("lib.game-checkin-commands.text_6e50693925");
           if (!token && (game === "genshin-os" || !(await profiles.cloudGameSession(qq, profileId, game)).autoAuth)) {
             count("failed");
             notes.push(game === "genshin-os" ? $t("lib.game-checkin-commands.text_6352502f5c") : $t("lib.game-checkin-commands.text_9a361d5730", { "name": name }));
@@ -826,7 +826,7 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
               revision = result.revision;
               const state = result.wallet;
               await verifyCurrent();
-              if (game === "zzz") cloudHasZzz = true;
+              if (game === "zzz" || game === "starrail") cloudHasZzz = true;
               balances.push($t("lib.game-checkin-commands.text_22ffd657be", { "name": name, "value2": minutes(state.freeTimeMinutes), "value3": minutes(state.grantedMinutes) }));
             }
           } catch (error) {

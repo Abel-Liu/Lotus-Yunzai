@@ -197,3 +197,30 @@ async function readWallet(url: string, transport: HoyoTransport, headers: Record
   if (retcode !== 0) throw new HoyoRequestError("api", $t("cloud-genshin-wallet.text_a43032d39e", { "label": label }), status, retcode);
   return object(payload?.data);
 }
+
+export function normalizeCloudStarrailComboToken(input: string): string {
+  const result = readComboToken(input, "hkrpg_cn");
+  if (result.appId !== "8") invalidComboToken();
+  return result.token;
+}
+
+export async function readCloudStarrailWallet(comboToken: string, transport: HoyoTransport,
+  { signal, verifyProfile }: CloudGenshinWalletOptions = {}): Promise<CloudGenshinWallet> {
+  const token = normalizeCloudStarrailComboToken(comboToken);
+  const label = $t("cloud-genshin-wallet.starrail-label");
+  const wallet = await readWallet("https://cg-hkrpg-api.mihoyo.com/hkrpg_cn/cg/wallet/wallet/get", transport, {
+    Accept: "application/json", Origin: "https://sr.mihoyo.com", Referer: "https://sr.mihoyo.com/cloud/",
+    "x-rpc-combo_token": token, "x-rpc-app_id": "8", "x-rpc-client_type": "16", "x-rpc-app_version": "4.7.0",
+    "x-rpc-cg_game_biz": "hkrpg_cn", "x-rpc-op_biz": "clgm_hkrpg-cn",
+  }, { signal, verifyProfile }, label);
+  const freeTime = object(wallet?.free_time);
+  const grantedMinutes = readQuantity(freeTime?.send_freetime);
+  const cloudCoins = readQuantity(object(wallet?.coin)?.coin_num);
+  const totalTimeMinutes = readQuantity(wallet?.total_time);
+  return {
+    freeTimeMinutes: readMinutes(freeTime?.free_time, label),
+    ...(grantedMinutes !== undefined && { grantedMinutes }),
+    ...(cloudCoins !== undefined && { cloudCoins }),
+    ...(totalTimeMinutes !== undefined && { totalTimeMinutes }),
+  };
+}

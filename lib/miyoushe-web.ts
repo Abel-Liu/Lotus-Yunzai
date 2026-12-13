@@ -59,7 +59,7 @@ export class MiyoushePreviewSettingsError extends MiyousheSettingsError {}
 
 export const miyousheCheckinGames = ["genshin", "honkai_sr", "zzz", "honkai3rd", "honkai2", "tears_of_themis", "planet"] as const;
 export const miyousheInternationalCheckinGames = ["genshin", "honkai_sr", "zzz", "honkai3rd", "tears_of_themis"] as const;
-const cloudCheckinGames = ["genshin", "zzz"] as const;
+const cloudCheckinGames = ["genshin", "zzz", "starrail"] as const;
 export type MiyousheCheckinGame = typeof miyousheCheckinGames[number];
 export interface MiyousheCheckinSettingsPatch {
   readonly revision: string;
@@ -68,7 +68,7 @@ export interface MiyousheCheckinSettingsPatch {
   readonly community: boolean;
   readonly games: Readonly<Record<MiyousheCheckinGame, boolean>>;
   readonly forums: readonly number[];
-  readonly cloud: Readonly<Record<typeof cloudCheckinGames[number], boolean>>;
+  readonly cloud: Readonly<Record<"genshin" | "zzz", boolean> & { starrail?: boolean }>;
   readonly osEnabled: boolean;
   readonly os: Readonly<Record<typeof miyousheInternationalCheckinGames[number], boolean>>;
 }
@@ -122,7 +122,7 @@ function checkinSettingsPatch(input: unknown): MiyousheCheckinSettingsPatch | un
   const { revision, enabled, notify, community, games, forums, cloud, osEnabled, os } = input as Record<string, unknown>;
   if (Object.keys(input).length !== 9 || !validRevision(revision) || typeof enabled !== "boolean" ||
     typeof notify !== "boolean" || typeof community !== "boolean" || !flagMap(games, miyousheCheckinGames) ||
-    !flagMap(cloud, cloudCheckinGames) || !Array.isArray(forums) || forums.length > Object.keys(bbsCheckinForums).length ||
+    !(flagMap(cloud, cloudCheckinGames) || flagMap(cloud, ["genshin", "zzz"] as const)) || !Array.isArray(forums) || forums.length > Object.keys(bbsCheckinForums).length ||
     !forums.every(supportedForum) || new Set(forums).size !== forums.length || typeof osEnabled !== "boolean" ||
     !flagMap(os, miyousheInternationalCheckinGames)) return;
   return { revision, enabled, notify, community, games, forums, cloud, osEnabled, os };

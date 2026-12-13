@@ -208,7 +208,7 @@ export function accountCommands(
       });
       if (profile.cloud.length) settings.push({
         label: $t("lib.account-commands.text_0e1f644c82"), value: profile.cloud.map(({ game, hasToken }) =>
-          `${game === "genshin" ? $t("lib.account-commands.text_8d17468984") : $t("lib.account-commands.text_6e50693925")}${hasToken ? "" : $t("lib.account-commands.text_bd98ac6357")}`).join(" / "),
+          `${game === "starrail" ? $t("lib.cloud-profile-commands.starrail-label") : game === "genshin" ? $t("lib.account-commands.text_8d17468984") : $t("lib.account-commands.text_6e50693925")}${hasToken ? "" : $t("lib.account-commands.text_bd98ac6357")}`).join(" / "),
       });
       const roleGroups = profileGames.map((game) => ({
         label: roleLabels[game],

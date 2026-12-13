@@ -8,7 +8,7 @@ function wallet(data: unknown) {
   return Response.json({ retcode: 0, data });
 }
 
-test("只向官方绝区零钱包发送现成云会话凭据与已核对的 Android 参数", async () => {
+test("只向官方绝区零时长发送现成云会话凭据与已核对的 Android 参数", async () => {
   const steps: string[] = [];
   const result = await readCloudZzzWallet(` ${token} `, async (endpoint, request) => {
     steps.push("wallet");

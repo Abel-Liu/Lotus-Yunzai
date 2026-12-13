@@ -5,16 +5,17 @@ import { createTranslator as createTextTranslator } from "../packages/i18n/index
 import messageCatalog from "../i18n/zh-CN.json";
 const $t = createTextTranslator("core", messageCatalog.messages);
 import { MAX_PROFILE_ID, ProfileError } from "@lotus-yunzai/account";
-import { CloudAuthError, CloudGenshinWalletError, CloudZzzWalletError, HoyoRequestError, normalizeCloudGenshinComboToken,
+import { CloudAuthError, CloudGenshinWalletError, CloudZzzWalletError, HoyoRequestError, normalizeCloudStarrailComboToken, readCloudStarrailWallet, normalizeCloudGenshinComboToken,
   normalizeCloudZzzComboToken, readCloudGenshinWallet, readCloudZzzWallet } from "@lotus-yunzai/hoyo-client";
 import type { CommandContext, CommandModule, CommandReply, MessageFallbackContext } from "./commands.ts";
 
-const secretPrefix = /^\s*[#＃井/]\s*绑定\s*云\s*(?:原神|绝区零)\s*token/iu;
-const binding = /^\s*[#＃井/]\s*绑定\s*云\s*(原神|绝区零)\s*token([0-9]*)[ \t]+([^\r\n]+)$/iu;
+const secretPrefix = /^\s*[#＃井/]\s*绑定\s*云\s*(?:原神|绝区零|星铁|星穹铁道)\s*token/iu;
+const binding = /^\s*[#＃井/]\s*绑定\s*云\s*(原神|绝区零|星铁|星穹铁道)\s*token([0-9]*)[ \t]+([^\r\n]+)$/iu;
 const walletQuery = /^#*云原神查询([0-9]*)$/u;
-const toggle = /^#(启用|开启|关闭|禁用)云(原神|绝区零)(?:签到)?([0-9]*)$/u;
+const toggle = /^#(启用|开启|关闭|禁用)云(原神|绝区零|星铁|星穹铁道)(?:签到)?([0-9]*)$/u;
 
-type CloudGame = "genshin" | "zzz";
+type CloudGame = "genshin" | "zzz" | "starrail";
+const cloudGame = (label: string): CloudGame => label === "原神" ? "genshin" : label === "绝区零" ? "zzz" : "starrail";
 interface CloudProfileCommandsOptions {
   readonly profileScope?: GameCommandIdentity;
   readonly transport?: Parameters<typeof readCloudGenshinWallet>[1];
@@ -106,7 +107,7 @@ export function cloudProfileCommands({ activate,
     const match = binding.exec(message);
     if (!match) return $t("lib.cloud-profile-commands.text_07b095a113");
     const [, label, suffix, input] = match;
-    const game = label === "原神" ? "genshin" : "zzz";
+    const game = cloudGame(label!);
     const name = $t("lib.cloud-profile-commands.text_d020f268cb", { "label": label });
     const id = profileId(suffix!);
     if (id === undefined) return $t("lib.cloud-profile-commands.text_3dd62228d2");
@@ -118,7 +119,7 @@ export function cloudProfileCommands({ activate,
     const scoped = AbortSignal.any([signal, session]);
     let saved = false;
     try {
-      const token = (game === "genshin" ? normalizeCloudGenshinComboToken : normalizeCloudZzzComboToken)(input!);
+      const token = (game === "genshin" ? normalizeCloudGenshinComboToken : game === "starrail" ? normalizeCloudStarrailComboToken : normalizeCloudZzzComboToken)(input!);
       const current = await readProfile(qq, id);
       if (!current.loggedIn) return $t("lib.cloud-profile-commands.text_62b08191fe", { "id": id });
       const verifyProfile = async () => {
@@ -130,7 +131,7 @@ export function cloudProfileCommands({ activate,
       };
 
       await verifyProfile();
-      const read = game === "genshin" ? readWallet : readZzzWallet;
+      const read = game === "genshin" ? readWallet : game === "starrail" ? readCloudStarrailWallet : readZzzWallet;
       await read(token, transport, { signal: scoped, verifyProfile });
       await verifyProfile();
       if (!await ensureCommonCheckinSubscription(context)) return commonCheckinSubscriptionUnavailable;
@@ -175,10 +176,10 @@ export function cloudProfileCommands({ activate,
         const enabled = action === "启用" || action === "开启";
         if (enabled && !await ensureCommonCheckinSubscription(context)) return commonCheckinSubscriptionUnavailable;
         await identity!.verify();
-        const result = await setEnabled(qq, id, current.revision, label === "原神" ? "genshin" : "zzz", enabled);
+        const result = await setEnabled(qq, id, current.revision, cloudGame(label!), enabled);
         saved = true;
         if (enabled && !signal.aborted && activate) {
-          await activate(qq, id, label === "原神" ? "genshin" : "zzz", signal, identity!.verify);
+          await activate(qq, id, cloudGame(label!), signal, identity!.verify);
         } else if (enabled && !signal.aborted && result?.pendingBinding) {
           await context.reply?.($t("lib.cloud-profile-commands.pending-binding"));
         }

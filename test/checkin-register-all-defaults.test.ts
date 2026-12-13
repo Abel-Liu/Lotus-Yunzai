@@ -204,7 +204,7 @@ test('a domestic profile with only verified overseas activity credentials is rec
 
 test("web and chat opt in to automatic login without changing other games", () => fixture(async (store) => {
   const initial = await store.webCheckinSettings("42", 1);
-  expect(initial.cloud).toEqual({ genshin: false, zzz: false });
+  expect(initial.cloud).toEqual({ genshin: false, zzz: false, starrail: false });
   const saved = await store.setWebCheckinSettings("42", 1, initial.revision, {
     ...initial, cloud: { genshin: false, zzz: true },
   });
@@ -221,7 +221,28 @@ test("web and chat opt in to automatic login without changing other games", () =
 
 test("opening one cloud game does not revive another under a disabled legacy parent", () => fixture(async store => {
   const initial = await store.webCheckinSettings("42", 1);
-  expect(initial.cloud).toEqual({ genshin: false, zzz: false });
+  expect(initial.cloud).toEqual({ genshin: false, zzz: false, starrail: false });
   await store.setCloudGameEnabled("42", 1, initial.revision, "genshin", true);
   expect((await store.cloudCheckin("42", 1)).wallets).toEqual([{ game: "genshin", token: "gs" }]);
 }, { ...original, cloud_games: { cn: { enable: false, genshin: { token: "gs" }, zzz: { enable: true, token: "zzz" } } } }));
+
+test("legacy web edits preserve cloud starrail enrollment and first registration never creates it",()=>fixture(async(store,path)=>{
+ const before=await store.webCheckinSettings("42",1);
+ expect(before.cloud.starrail).toBe(false);
+ await store.setCheckinEnabled("42",1,before.revision,true);
+ expect((await store.webCheckinSettings("42",1)).cloud.starrail).toBe(false);
+ const current=await store.webCheckinSettings("42",1);
+ await store.setCloudGameEnabled("42",1,current.revision,"starrail",true);
+ const opted=await store.webCheckinSettings("42",1);
+ const {starrail:_,...legacyCloud}=opted.cloud;
+ await store.setWebCheckinSettings("42",1,opted.revision,{...opted,cloud:legacyCloud,notify:!opted.notify});
+ expect((await store.webCheckinSettings("42",1)).cloud.starrail).toBe(true);
+ const file=await read(path);
+ expect(file.cloud_games.cn.starrail).toMatchObject({enable:true,auto_auth:true});
+}));
+
+test("enabling starrail under a disabled parent does not enable its siblings",()=>fixture(async store=>{
+ const before=await store.webCheckinSettings("42",1);
+ await store.setCloudGameEnabled("42",1,before.revision,"starrail",true);
+ expect((await store.webCheckinSettings("42",1)).cloud).toEqual({genshin:false,zzz:false,starrail:true});
+}, {...original,cloud_games:{cn:{enable:false,genshin:{enable:true,token:"gs"},zzz:{enable:true,token:"zzz"}}}}));

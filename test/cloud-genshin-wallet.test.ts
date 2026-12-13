@@ -6,7 +6,7 @@ const browserToken = "ai=4;ci=1;oi=fixture-open;ct=fixture%2Bopaque==;si=fixture
 const browserDeviceId = "1675a516-e0be-4c85-8095-36e4bcd382f6";
 const walletUrl = "https://api-cloudgame.mihoyo.com/hk4e_cg_cn/wallet/wallet/get";
 
-test("只向国内官方云钱包 GET 发送不透明凭据与独立浏览器设备标识", async () => {
+test("只向国内官方云时长 GET 发送不透明凭据与独立浏览器设备标识", async () => {
   const steps: string[] = [];
   const result = await readCloudGenshinWallet(` ${token} `, async (endpoint, request) => {
     steps.push("read");
