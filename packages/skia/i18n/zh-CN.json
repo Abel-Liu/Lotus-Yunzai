@@ -86,6 +86,7 @@
     }
   },
   "messages": {
+    "checkin-receipt-card.cloud-header": "云游戏签到",
     "banded-png.text_588387e089": "图像分带的像素尺寸不匹配。",
     "banded-png.text_82c11fc05a": "图像分带没有覆盖全部画布。",
     "banded-png.text_c7d41ac028": "超长图片编码大小超过 128 MiB。",

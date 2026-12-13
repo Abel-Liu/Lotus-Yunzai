@@ -97,7 +97,7 @@ test("迁入的旧国际服云钱包由本人手动和正常定时使用，子�
     const result = await web();
     expect(result.status).toBe("completed");
     expect(result.message).toContain("云原神国际服剩余免费时长：0 分钟，本次赠送：15 分钟");
-    expect(result.message).toContain("云原神剩余免费时长：200 分钟，本次赠送：0 分钟");
+    expect(result.message).toContain("原神 · 游戏 关闭 · 社区 关闭 · 云游戏签到 成功 | 200 分钟");
     expect(result.message).not.toMatch(/opaque|fixture|token/u);
     expect(calls.splice(0)).toEqual([domesticCloud, globalCloud]);
     const progress: unknown[] = [];

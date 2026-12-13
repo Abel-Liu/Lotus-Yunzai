@@ -1174,6 +1174,11 @@
     }
   },
   "messages": {
+    "lib.game-checkin-commands.cloud-disabled": "未开启",
+    "lib.game-checkin-commands.cloud-success": "成功",
+    "lib.game-checkin-commands.cloud-cell": "{status} | {minutes} 分钟",
+    "lib.game-checkin-commands.cloud-text-cell": "云游戏签到 {value}",
+
     "lib.game-checkin-commands.cloud-title": "云游戏时长签到汇总",
     "lib.cloud-profile-commands.starrail-label": "云星穹铁道",
     "optional-adapter.selection": "\n可选协议依赖：0 保持现状（首次仅内置 OneBot/Milky），1 QQBot/QQ频道，2 ICQQ，3 两者都装。\nICQQ 需要已配置私有包访问权限；这里只安装依赖，不登录账号。\n请选择 [0]：",

@@ -1342,6 +1342,10 @@ export function createProfileStore(directory: string | URL = new URL("../../data
       const communityForums = configuredCommunityForums(community);
       return {
         revision, enabled: state.summary.enabled, loggedIn: state.summary.loggedIn, displayName, games, communityForums,
+        cloudGames: Object.fromEntries((["genshin", "starrail", "zzz"] as const).map(game => {
+          const cn = record(record(document.cloud_games).cn);
+          return [game, cn.enable !== false && record(cn[game]).enable === true];
+        })) as Record<"genshin" | "starrail" | "zzz", boolean>,
         schedule: profileSchedule(document.schedule),
         notify: profileNotifications(record(document.profile).notify),
       };

@@ -35,7 +35,7 @@ function fixture({
         return {
           revision: "fixture", enabled: true, loggedIn: true, displayName: "拟造", schedule,
           games: { genshin: { enabled: true, blacklist: [] } },
-          communityForums: ["2"], notify: { enabled: true, prefer: "private", fallbackGroups: [] },
+          cloudGames: { genshin: false, starrail: false, zzz: false }, communityForums: ["2"], notify: { enabled: true, prefer: "private", fallbackGroups: [] },
         };
       },
     },

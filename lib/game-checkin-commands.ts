@@ -73,14 +73,23 @@ function completedRun(stage: CheckinAuditEntry["stage"], ok: boolean, reply?: Me
   return { status: "complete", stage, ok, reply, revision, retryCommunity };
 }
 
+const cloudRows = { genshin: "genshin", honkai_sr: "starrail", zzz: "zzz" } as const;
+function cloudForRow(key: string) { return cloudRows[key as keyof typeof cloudRows]; }
+
 function rowsFor(settings: Settings) {
   return labels.map(([label, key, forum]) => {
     let gamePending = Boolean(key && settings.games[key]?.enabled);
     let communityPending = settings.communityForums.includes(forum);
     let game = key ? (gamePending ? $t("lib.game-checkin-commands.text_231fe22042") : $t("lib.game-checkin-commands.text_3fd47edce4")) : $t("lib.game-checkin-commands.text_484d556139");
     let community = communityPending ? $t("lib.game-checkin-commands.text_231fe22042") : $t("lib.game-checkin-commands.text_3fd47edce4");
+    const cloudKey = cloudForRow(key);
+    let cloud = cloudKey ? settings.cloudGames[cloudKey] ? $t("lib.game-checkin-commands.text_231fe22042")
+      : $t("lib.game-checkin-commands.cloud-disabled") : "—";
     return {
       label, key, forum,
+      get cloudEnabled() { return Boolean(cloudKey && settings.cloudGames[cloudKey]); },
+      get cloud() { return cloud; },
+      set cloud(value: string) { cloud = value; },
       get gamePending() { return gamePending; },
       get communityPending() { return communityPending; },
       get game() { return game; },
@@ -212,8 +221,9 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
       readonly cloudHasZzz?: boolean;
       readonly textOnly?: boolean } = {}) {
     const extras = [points, cloud].filter(Boolean).join("\n");
-    const text = () => [$t("lib.game-checkin-commands.text_896112d097", { "profileId": profileId }), ...rows.map(({ label, game, community }) =>
-      $t("lib.game-checkin-commands.text_ab750459d3", { "label": label, "game": game, "community": community })), ...notes, ...(extras ? [extras] : [])].join("\n");
+    const text = () => [$t("lib.game-checkin-commands.text_896112d097", { "profileId": profileId }), ...rows.map(({ label, game, community, cloud }) =>
+      $t("lib.game-checkin-commands.text_ab750459d3", { "label": label, "game": game, "community": community }) +
+        (cloud ? " · " + $t("lib.game-checkin-commands.cloud-text-cell", { value: cloud }) : "")), ...notes, ...(extras ? [extras] : [])].join("\n");
     if (textOnly) return text();
     try {
       const detail: CheckinReceiptCardModel["detail"] = notes.length
@@ -425,6 +435,7 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
       const retrying = scoped !== undefined || gameScope !== undefined;
       const shortReadRetry = input.source === "scheduled" || !!gameScope?.length || manualTarget?.kind === "game";
       const includeAllServices = !manualTarget && !retrying;
+      if (!includeAllServices) for (const row of rows) if (row.cloudEnabled) row.cloud = $t("lib.game-checkin-commands.text_ba0071bf1e");
       // A refreshed device or login ticket does not change the account that owns the retry.
       // Keep accepting the original MID-based key for an existing community write journal.
       const accountIdentity = [qq, profileId, account.account.stuid || account.account.ltuid] as const;
@@ -806,8 +817,10 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
         const minutes = (value?: number) => value === undefined ? $t("lib.game-checkin-commands.text_4d8c1c5b42") : $t("lib.game-checkin-commands.text_e39df381b0", { "value": value });
         for (const wallet of wallets) {
           const { game, token } = wallet;
+          const cloudRow = game === "genshin-os" ? undefined : rows.find(row => cloudForRow(row.key) === game);
           const name = game === "genshin-os" ? $t("lib.game-checkin-commands.text_801ae69555") : game === "starrail" ? $t("lib.cloud-profile-commands.starrail-label") : game === "genshin" ? $t("lib.game-checkin-commands.text_8d17468984") : $t("lib.game-checkin-commands.text_6e50693925");
           if (!token && (game === "genshin-os" || !(await profiles.cloudGameSession(qq, profileId, game)).autoAuth)) {
+            if (cloudRow) cloudRow.cloud = $t("lib.game-checkin-commands.text_28384d7afd");
             count("failed");
             notes.push(game === "genshin-os" ? $t("lib.game-checkin-commands.text_6352502f5c") : $t("lib.game-checkin-commands.text_9a361d5730", { "name": name }));
             continue;
@@ -827,10 +840,13 @@ export function gameCheckinCommands(directory: string | undefined, lifecycleSign
               const state = result.wallet;
               await verifyCurrent();
               if (game === "zzz" || game === "starrail") cloudHasZzz = true;
-              balances.push($t("lib.game-checkin-commands.text_22ffd657be", { "name": name, "value2": minutes(state.freeTimeMinutes), "value3": minutes(state.grantedMinutes) }));
+              if (cloudRow) cloudRow.cloud = $t("lib.game-checkin-commands.cloud-cell", {
+                status: $t("lib.game-checkin-commands.cloud-success"), minutes: state.freeTimeMinutes,
+              });
             }
           } catch (error) {
             await verifyCurrent();
+            if (cloudRow) cloudRow.cloud = $t("lib.game-checkin-commands.text_28384d7afd");
             count("failed");
             if (error instanceof CloudAuthError) {
               notes.push($t("lib.cloud-profile-commands.auth-error", { stage: error.stage, reason: error.reason }));

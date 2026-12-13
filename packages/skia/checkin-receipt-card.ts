@@ -17,6 +17,7 @@ export interface CheckinReceiptCardModel {
     readonly label: string;
     readonly game: string;
     readonly community: string;
+    readonly cloud?: string;
   }[];
   readonly detail?: {
     readonly title: string;
@@ -34,7 +35,7 @@ export interface CheckinReceiptCardOptions {
 const width = 600;
 const panelLeft = 10;
 const panelWidth = 575;
-const columnWidths = [160, 207.5, 207.5] as const;
+const columnWidths = [125, 130, 130, 190] as const;
 const gold = "#d3bc8e";
 const white = "#fff";
 const defaultResources = builtinResourceDirectory("core/passport");
@@ -146,14 +147,15 @@ export async function renderCheckinReceiptCard(model: CheckinReceiptCardModel,
   let nextRow = tableTop;
   metrics.font = body;
   const values = [
-    [$t("checkin-receipt-card.text_f75cf8f3c7"), $t("checkin-receipt-card.text_0f0f41f0a7"), $t("checkin-receipt-card.text_8997e1e17e")],
-    ...model.rows.map(row => [row.label, row.game || $t("checkin-receipt-card.text_231fe22042"), row.community || $t("checkin-receipt-card.text_231fe22042")]),
+    [$t("checkin-receipt-card.text_f75cf8f3c7"), $t("checkin-receipt-card.text_0f0f41f0a7"), $t("checkin-receipt-card.text_8997e1e17e"), $t("checkin-receipt-card.cloud-header")],
+    ...model.rows.map(row => [row.label, row.game || $t("checkin-receipt-card.text_231fe22042"), row.community || $t("checkin-receipt-card.text_231fe22042"), row.cloud || "—"]),
   ] as const;
-  const rows = values.map(([name, game, community]) => {
+  const rows = values.map(([name, game, community, cloud]) => {
     const cells = [
       wrapText(metrics, name ?? "", columnWidths[0] - 12),
       wrapText(metrics, game ?? "", columnWidths[1] - 12),
       wrapText(metrics, community ?? "", columnWidths[2] - 12),
+      wrapText(metrics, cloud ?? "", columnWidths[3] - 12),
     ];
     const height = Math.max(36, ...cells.map(lines => lines.length * 21 + 14));
     const top = nextRow;
