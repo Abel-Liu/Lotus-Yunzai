@@ -23,9 +23,12 @@ test("普通群员使用原捐赠别名，配置海报后按原顺序出图并�
   expect(await invoke(donationCommands(signal, "", render), reply)).toBe(url);
   expect(messages).toEqual([]);
   const configured = donationCommands(signal, "fixture-posters", render, async () => { messages.push("pause"); });
-  expect(await invoke(configured, reply, "#Donate")).toBe(url);
-  expect(messages).toEqual([{ type: "image", file: png }, "pause"]);
-  expect(await invoke(configured, reply, "#Donate invalid")).toBeUndefined();
+  for (const alias of ["#Donate", "#赞助", "赞助"]) {
+    messages.length = 0;
+    expect(await invoke(configured, reply, alias)).toBe(url);
+    expect(messages).toEqual([{ type: "image", file: png }, "pause"]);
+    expect(await invoke(configured, reply, alias + " invalid")).toBeUndefined();
+  }
 });
 
 test("捐赠图渲染失败和网关拒绝均保留链接，停机不继续回复", async () => {

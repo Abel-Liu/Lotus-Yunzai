@@ -16,7 +16,7 @@ export function donationCommands(lifetime: AbortSignal, directory = Bun.env.LOTU
     name: "@lotus-yunzai/donation",
     commands: {},
     async fallback(_message, context) {
-      if (!/^#?(?:捐赠|donate)$/iu.test(context.normalizedMessage)) return;
+      if (!/^#?(?:捐赠|赞助|donate)$/iu.test(context.normalizedMessage)) return;
       const connection = context.groupActivitySignal ?? context.privateCredentialSignal;
       const signal = connection ? AbortSignal.any([lifetime, connection]) : lifetime;
       if (signal.aborted) return [];
