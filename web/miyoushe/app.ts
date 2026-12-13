@@ -300,7 +300,7 @@ function checkinSettingsButtons() {
   }
   get("checkin-enabled").disabled = !loaded || (loaded.canEnable === false && !loaded.enabled);
   for (const game of (Object.keys(checkinCloudGames) as (keyof typeof checkinCloudGames)[])) {
-    get(("checkin-cloud-" + game) as `checkin-cloud-${keyof typeof checkinCloudGames}`).disabled = !loaded || (!loaded.cloudBound[game] && !loaded.cloud[game]);
+    get(("checkin-cloud-" + game) as `checkin-cloud-${keyof typeof checkinCloudGames}`).disabled = !loaded || pending;
   }
   const patch = checkinPatch();
   get("checkin-settings-save").disabled = !loaded || pending ||

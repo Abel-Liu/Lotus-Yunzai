@@ -21,7 +21,7 @@ interface CloudProfileCommandsOptions {
   readonly signal: AbortSignal;
   readonly readProfile: (qq: string, profileId: number) => Promise<{ readonly loggedIn: boolean; readonly revision: string; readonly enabled?: boolean }>;
   readonly saveToken: (qq: string, profileId: number, revision: string, game: CloudGame, token: string, signal: AbortSignal) => Promise<unknown>;
-  readonly setEnabled: (qq: string, profileId: number, revision: string, game: CloudGame, enabled: boolean) => Promise<unknown>;
+  readonly setEnabled: (qq: string, profileId: number, revision: string, game: CloudGame, enabled: boolean) => Promise<void | { readonly pendingBinding: boolean }>;
   readonly viewProfile: (profileId: number, context: CommandContext) => CommandReply | Promise<CommandReply>;
   readonly readWallet?: typeof readCloudGenshinWallet;
   readonly readZzzWallet?: typeof readCloudZzzWallet;
@@ -174,9 +174,12 @@ export function cloudProfileCommands({
         const enabled = action === "启用" || action === "开启";
         if (enabled && !await ensureCommonCheckinSubscription(context)) return commonCheckinSubscriptionUnavailable;
         await identity!.verify();
-        await setEnabled(qq, id, current.revision, label === "原神" ? "genshin" : "zzz", enabled);
+        const result = await setEnabled(qq, id, current.revision, label === "原神" ? "genshin" : "zzz", enabled);
         saved = true;
-        if (profileScope && enabled && current.enabled === false && !signal.aborted) await context.reply?.(commonCheckinRegistrationHint);
+        if (enabled && !signal.aborted && result?.pendingBinding) {
+          await context.reply?.($t("lib.cloud-profile-commands.pending-binding"));
+        }
+        if (enabled && current.enabled === false && !signal.aborted) await context.reply?.(commonCheckinRegistrationHint);
         if (!signal.aborted) return await viewProfile(id, context);
       } catch (error) {
         if (signal.aborted) return;

@@ -930,7 +930,7 @@ test("网页签到一次保存现有开关，保留主人排期、通知群及�
     const unchanged = await readFile(file);
     await expect(profiles.setWebCheckinSettings("42", 2, current.revision, patch)).rejects.toMatchObject({ code: "changed" });
     await expect(profiles.setWebCheckinSettings("42", 2, saved.revision, {
-      ...patch, forums: [2], cloud: { genshin: false, zzz: true },
+      ...patch, forums: [2], cloud: { genshin: false, zzz: "true" as unknown as boolean },
     })).rejects.toMatchObject({ code: "invalid" });
     expect(await readFile(file)).toEqual(unchanged);
     expect((await profiles.checkinSettings("42", 2)).games.genshin?.enabled).toBe(false);

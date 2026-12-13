@@ -6,6 +6,10 @@ import type { CommandContext } from "./commands.ts";
 import type { ProtocolBusinessDelivery } from "./protocol-business-tasks.ts";
 import { isScopedBusinessIdentity } from "./scoped-business-identity.ts";
 
+export function cloudRegistrationHint(id: number) {
+  return $t("lib.common-checkin-subscription.cloud-hint", { suffix: id === 1 ? "" : String(id) });
+}
+
 export const commonCheckinRegistrationHint = $t("lib.common-checkin-subscription.registration-hint");
 export const commonCheckinSubscriptionUnavailable = $t("lib.common-checkin-subscription.unavailable");
 type SubscriptionContext = Pick<CommandContext, "profileOwner" | "isDelegated"> & {

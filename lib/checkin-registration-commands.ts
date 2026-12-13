@@ -5,7 +5,7 @@ import { createProfileStore, MAX_PROFILE_ID, ProfileError } from "@lotus-yunzai/
 import type { CheckinScheduleProfile } from "./checkin-schedule-plan.ts";
 import type { CommandContext, CommandModule, CommandReply } from "./commands.ts";
 import { isCheckinCommandOwner } from "./command-permissions.ts";
-import { ensureCommonCheckinSubscription, commonCheckinSubscriptionUnavailable } from "./common-checkin-subscription.ts";
+import { cloudRegistrationHint, ensureCommonCheckinSubscription, commonCheckinSubscriptionUnavailable } from "./common-checkin-subscription.ts";
 import { isScopedBusinessIdentity, type GameCommandIdentity } from "./scoped-business-identity.ts";
 import { checkinSettingsNickname } from "./checkin-profile-commands.ts";
 
@@ -147,7 +147,10 @@ export function checkinRegistrationCommands(directory: string | undefined, signa
         if (current.revision !== updated.revision) return $t("lib.checkin-registration-commands.text_fa4505e2c7");
         await addRegisteredProfile({ qq, profileId, name: current.displayName, enabled: current.enabled, schedule: current.schedule });
         if (signal.aborted) return;
-        return viewProfile(profileId, context);
+        if (!state.enabled && current.enabled) {
+          try { await context.reply?.(cloudRegistrationHint(profileId)); } catch { /* registration already saved */ }
+        }
+        if (!signal.aborted) return viewProfile(profileId, context);
       } catch (error) {
         if (signal.aborted) return;
         if (saved) return $t("lib.checkin-registration-commands.text_b396f6ac98", { "profileId": profileId });

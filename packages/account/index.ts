@@ -231,8 +231,17 @@ function applyCheckinSettings(document: Record<string, unknown>, change: Profile
 
 function updateCloudGame(document: Record<string, unknown>, game: "genshin" | "zzz", fields: Record<string, unknown>) {
   const cloud = record(document.cloud_games);
-  const cn = record(cloud.cn);
-  return { ...document, cloud_games: { ...cloud, cn: { ...cn, [game]: { ...record(cn[game]), ...fields } } } };
+  const cn = { ...record(cloud.cn) };
+  if (fields.enable === true && cn.enable === false) {
+    // A disabled legacy parent must not silently reactivate its other child.
+    const other = game === "genshin" ? "zzz" : "genshin";
+    if (record(cn[other]).enable === true) cn[other] = { ...record(cn[other]), enable: false };
+    cn.enable = true;
+  }
+  const settings = { ...record(cn[game]), ...fields };
+  if (settings.enable === true && !cloudCredentialPresent(settings)) settings.pending_binding = true;
+  else delete settings.pending_binding;
+  return { ...document, cloud_games: { ...cloud, cn: { ...cn, [game]: settings } } };
 }
 
 export interface GameRole {
@@ -1351,7 +1360,7 @@ export function createProfileStore(directory: string | URL = new URL("../../data
         notify: profileNotifications(record(document.profile).notify).enabled,
         community: community.enable === true && record(community.tasks ?? community).checkin === true,
         forums: selectedCommunityForums(community).map(Number),
-        cloud: { genshin: genshin.enable === true, zzz: zzz.enable === true },
+        cloud: { genshin: cloud.enable !== false && genshin.enable === true, zzz: cloud.enable !== false && zzz.enable === true },
         cloudBound: { genshin: cloudCredentialPresent(genshin), zzz: cloudCredentialPresent(zzz) },
         osEnabled: os.enable === true,
         os: Object.fromEntries(internationalWebGames.map(key => [key, record(os[key]).checkin === true])) as Record<InternationalWebGame, boolean>,
@@ -1399,10 +1408,7 @@ export function createProfileStore(directory: string | URL = new URL("../../data
         for (const game of ["genshin", "zzz"] as const) {
           const previous = record(cloud[game]);
           const enabled = patch.cloud[game];
-          if (enabled === (previous.enable === true)) continue;
-          if (enabled && !cloudCredentialPresent(previous)) {
-            throw new ProfileError("invalid", $t("index.text_70e1c1170d"));
-          }
+          if (enabled === (cloud.enable !== false && previous.enable === true)) continue;
           updated = updateCloudGame(updated, game, { enable: enabled });
         }
         for (const [key, enabled] of Object.entries(patch.games)) {
@@ -1462,7 +1468,9 @@ export function createProfileStore(directory: string | URL = new URL("../../data
       const settings = record(document.cloud_games);
       const domestic = record(settings.cn);
       const wallets = domestic.enable === false ? [] : (["genshin", "zzz"] as const).flatMap(game => {
-        const { enable, token } = record(domestic[game]);
+        const settings = record(domestic[game]);
+        if (settings.pending_binding === true && !cloudCredentialPresent(settings)) return [];
+        const { enable, token } = settings;
         return enable === true ? [{ game, token: typeof token === "string" ? token.trim() : "" }] : [];
       });
       const overseas = record(settings.os);
@@ -1564,10 +1572,13 @@ export function createProfileStore(directory: string | URL = new URL("../../data
     },
     async setCloudGameEnabled(qq: string, id: number, expectedRevision: string, game: "genshin" | "zzz", enabled: boolean) {
       if ((game !== "genshin" && game !== "zzz") || typeof enabled !== "boolean") invalidCheckinSettings();
-      return updateCheckinProfile(qq, id, expectedRevision, (document, state) => {
+      let pendingBinding = false;
+      const result = await updateCheckinProfile(qq, id, expectedRevision, (document, state) => {
         if (!state.summary.loggedIn) throw new ProfileError("login-required", $t("index.text_ec1c922d00"));
+        pendingBinding = enabled && !cloudCredentialPresent(record(record(record(document.cloud_games).cn)[game]));
         return updateCloudGame(document, game, { enable: enabled });
       });
+      return { ...result, pendingBinding };
     },
     async saveCloudToken(qq: string, id: number, expectedRevision: string, game: "genshin" | "zzz", token: string, signal?: AbortSignal) {
       if ((game !== "genshin" && game !== "zzz") || typeof token !== "string" || !/^[\x20-\x7e]{1,16384}$/u.test(token)) invalidCheckinSettings();

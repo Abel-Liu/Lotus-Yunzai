@@ -1,3 +1,4 @@
+import { cloudRegistrationHint } from "./common-checkin-subscription.ts";
 import { createTranslator as createTextTranslator } from "../packages/i18n/index.ts";
 import messageCatalog from "../i18n/zh-CN.json";
 const $t = createTextTranslator("core", messageCatalog.messages);
@@ -22,7 +23,7 @@ interface CheckinGroupRegistrationStore {
   listCheckinProfiles(qqs: ReadonlySet<string>, profileId: number): Promise<readonly {
     readonly qq: string; readonly profileId: number; readonly loggedIn: boolean;
   }[]>;
-  checkinSettings(qq: string, profileId: number): Promise<{ readonly loggedIn: boolean; readonly revision: string }>;
+  checkinSettings(qq: string, profileId: number): Promise<{ readonly loggedIn: boolean; readonly revision: string; readonly enabled?: boolean }>;
   registerGroupCheckin(qq: string, profileId: number, revision: string, groupId: number, nickname?: string): Promise<{
     readonly status: "updated" | "existing"; readonly revision: string;
   }>;
@@ -111,6 +112,7 @@ export function checkinGroupRegistrationCommands({
       }
       const done: string[] = [];
       const skipped: string[] = [];
+      let newlyRegistered = false;
       const counts = { updated: 0, existing: 0, skipped: 0, schedule: 0 };
       for (const [qq, name] of names) {
         if (signal.aborted) return;
@@ -123,6 +125,7 @@ export function checkinGroupRegistrationCommands({
             if (!latest.loggedIn) throw new ProfileError("login-required", $t("lib.checkin-group-registration-commands.text_ec1c922d00"));
             const result = await profiles.registerGroupCheckin(qq, profileId, latest.revision, groupId, name);
             status = result.status;
+            if (status === "updated" && latest.enabled === false) newlyRegistered = true;
             if (signal.aborted) return;
             try {
               await addRegisteredProfile(qq, profileId, result.revision);
@@ -142,6 +145,10 @@ export function checkinGroupRegistrationCommands({
           if (skipped.length < 6) skipped.push($t("lib.checkin-group-registration-commands.text_2f33c7663e", { "label": label, "value2": skipLabels[status] }));
         }
       }
+      if (newlyRegistered) {
+        try { await context.reply?.(cloudRegistrationHint(profileId)); } catch { /* preserve the batch result */ }
+      }
+      if (signal.aborted) return;
       return card(`+${counts.updated}`, $t("lib.checkin-group-registration-commands.text_fc6249cf92"), [
         group, `profile：P${profileId}`, $t("lib.checkin-group-registration-commands.text_751910cb56", { "size": names.size }),
         $t("lib.checkin-group-registration-commands.text_95ad03dc7a", { "updated": counts.updated, "existing": counts.existing, "skipped": counts.skipped }),

@@ -183,3 +183,21 @@ test("国服云钱包查询只读指定档案，换绑或连接关闭时零请�
   expect(checked).toEqual([["42", 2], ["42", 2]]);
   expect(fetched).toBe(1);
 });
+
+test("pending opt-in warns the owner, rejects delegation and does not initiate a credential exchange", async () => {
+  const hints: unknown[] = [];
+  const writes: unknown[] = [];
+  const module = cloudProfileCommands({
+    signal: new AbortController().signal,
+    readProfile: async () => ({ loggedIn: true, enabled: true, revision: "r1" }),
+    async setEnabled(...args) { writes.push(args); return { pendingBinding: true }; },
+    async saveToken() { throw Error("unexpected credential write"); },
+    viewProfile: () => "saved",
+  });
+  const message = "#开启云原神签到2";
+  await module.fallback!(message, context(message, { isDelegated: true }));
+  expect(writes).toHaveLength(0);
+  await module.fallback!(message, context(message, { reply(value) { hints.push(value); return true; } }));
+  expect(writes).toEqual([["42", 2, "r1", "genshin", true]]);
+  expect(hints[0]).toContain("私聊绑定");
+});

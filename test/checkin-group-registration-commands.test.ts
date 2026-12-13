@@ -49,7 +49,7 @@ function fixture({
           },
           async checkinSettings(qq, id) {
             trace.push(`read ${qq} P${id}`);
-            return { revision: `latest-${qq}`, loggedIn: true };
+            return { revision: `latest-${qq}`, loggedIn: true, enabled: false };
           },
           async registerGroupCheckin(qq, id, revision, groupId, nickname) {
             trace.push(`write ${qq} P${id} ${revision} group=${groupId}`);
@@ -157,4 +157,18 @@ test("停机时保留已保存的档案，停止补位和后续成员处理", as
   });
   expect(await invoke({ async listCheckinGroupMembers() { return [{ id: 51 }, { id: 52 }]; } })).toBeUndefined();
   expect(trace).toEqual(["permission", "profiles 51,52 P2", "read 51 P2", "write 51 P2 latest-51 group=700"]);
+});
+
+test("one cloud opt-in hint per group registration including the selected profile suffix", async () => {
+  const hints: unknown[] = [];
+  const context = {
+    listCheckinGroupMembers: async () => [{ id: 51 }, { id: 52 }],
+    reply: (message: unknown) => { hints.push(message); return true; },
+  };
+  const rows = [profile(51), profile(52)];
+  await fixture({ rows }).invoke(context);
+  expect(hints).toHaveLength(1);
+  expect(hints[0]).toContain("#开启云绝区零签到2");
+  await fixture({ rows, register: async () => ({ status: "existing", revision: "old" }) }).invoke(context);
+  expect(hints).toHaveLength(1);
 });

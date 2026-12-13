@@ -306,16 +306,22 @@ test("group fallback respects stale revisions and cancellation without partial w
 });
 for (const message_type of ["group", "private"] as const) test(`personal ${message_type} registration captures only actual group context`, async () => {
   await withProfile(async (store, _path, directory) => {
+    const hints: unknown[] = [];
     let scheduled = 0;
     const command = checkinRegistrationCommands(directory, new AbortController().signal, {
       canRegister: () => true, async addRegisteredProfile() { scheduled++; }, viewProfile: () => "fixture",
     });
     const context = { message_type, group_id: 700, user_id: Number(qq), self_id: 12, isMaster: false, isBotMaster: () => false,
-      normalizedMessage: "#注册自动签到2", reply: () => true } satisfies MessageFallbackContext;
+      normalizedMessage: "#注册自动签到2", reply: value => { hints.push(value); return true; } } satisfies MessageFallbackContext;
     expect(await command.fallback?.(context.normalizedMessage, context)).toBe("fixture");
     const result = await store.checkinSettings(qq, 2);
     expect(result.enabled).toBe(true);
     expect(result.notify.fallbackGroups).toEqual(message_type === "group" ? [123, 700] : [123]);
     expect(scheduled).toBe(1);
+    expect(hints[0]).toContain("#开启云原神签到2");
+    expect(hints[0]).toContain("#开启云绝区零签到2");
+    await command.fallback?.(context.normalizedMessage, context);
+    expect(hints).toHaveLength(1);
+    expect((await store.cloudCheckin(qq, 2)).wallets).toEqual([]);
   });
 });
