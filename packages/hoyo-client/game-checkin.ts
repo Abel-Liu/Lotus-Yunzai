@@ -280,7 +280,17 @@ async function requestCheckin(source: CnGameCheckinSource, transport: HoyoTransp
   }
   if (retcode !== 0) throw new HoyoRequestError("api", $t("game-checkin.text_e9d7dda1a2", { "subject": subject }), status, retcode);
   if (legacyLuna && payload?.data != null && !data) invalidResponse(route);
-  if (data) checkDataRole(data, uid, region, route, !writing);
+  if (data) {
+    // BH3 Luna info can return the account-level bb01 marker even after a
+    // successful android01 sign. Treat this unscoped marker as metadata.
+    // Explicit identity fields and nested roles still undergo the usual checks.
+    const activityRegion = source.game === "bh3" && !writing && data.region === "bb01" &&
+      !["uid", "game_uid", "role_id", "game_biz", "server"].some(key => Object.hasOwn(data, key));
+    if (activityRegion) {
+      const { region: _activityRegion, ...status } = data;
+      checkDataRole(status, uid, region, route, true);
+    } else checkDataRole(data, uid, region, route, !writing);
+  }
   return { route, data };
 }
 

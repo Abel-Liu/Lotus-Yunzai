@@ -403,3 +403,33 @@ test("国服 sign 的 1034/10035 内嵌挑战沿用原账号校验，已提交 p
     }
   }
 });
+
+test("BH3 account-scoped info bb01 metadata does not block a bound official role", async () => {
+  const source = { ...bh3Source, role: { ...bh3Source.role, region: "android01" } };
+  let submitted = false;
+  const transport: Parameters<typeof readCnGameCheckinInfo>[1] = async (_url, init) => {
+    if (init.method === "POST") {
+      expect(JSON.parse(String(init.body))).toEqual({act_id:"e202306201626331",uid:source.role.uid,region:"android01"});
+      submitted = true;
+      return Response.json({retcode:0,data:{code:0,risk_code:0,success:0,is_risk:false}});
+    }
+    return Response.json({retcode:0,data:{is_sign:submitted,total_sign_day:submitted?1:0,region:"bb01",is_sub:false}});
+  };
+  expect(await runGameCheckinSequence({
+    readInfo:()=>readCnGameCheckinInfo(source,transport),submit:()=>submitCnGameCheckin(source,transport),verifyCurrent:async()=>{},
+  })).toMatchObject({status:"signed"});
+  expect(submitted).toBe(true);
+});
+
+test("BH3 bb01 info still validates explicit or nested recipient identity",async()=>{
+ const wrong={region:"bb01",is_sign:true,total_sign_day:1};
+ for(const extra of [
+   {uid:"999999999"}, {game_uid:"999999999"}, {role_id:"999999999"}, {game_biz:"bh3_global"}, {server:"bb01"},
+   {role:{game_uid:bh3Source.role.uid,region:"android01",game_biz:"bh3_cn"}},
+ ]){
+  await expect(readCnGameCheckinInfo(bh3Source,async()=>Response.json({retcode:0,data:{...wrong,...extra}}))).rejects.toMatchObject({code:"response"});
+ }
+ for(const retcode of [0,-5003]){
+  await expect(submitCnGameCheckin(bh3Source,async()=>Response.json({retcode,data:{region:"bb01"}}))).rejects.toMatchObject({code:"response"});
+ }
+});
