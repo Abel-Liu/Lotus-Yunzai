@@ -223,9 +223,9 @@ test("Atlas 角色图册按角色和游戏精确路由并按分组顺序合并�
       if (frame.echo) client.send(JSON.stringify({ echo: frame.echo, status: "ok", retcode: 0, data: { message_id: 800 + messageId } }));
     }
     await book("*卡芙卡图鉴", kafka, true, 1);
-    expect(await next("未确认回执")).toMatchObject({ action: "send_msg", params: {
-      group_id: 77, message: "合并转发结果未确认，请在聊天中核对。",
-    } });
+    // The host suppresses unconfirmed delivery notices. The next frame must be the next command response.
+    await Bun.sleep(150);
+    expect(frames).toEqual([]);
     for (const command of passthrough) {
       send(command);
       expect(await next(command)).toMatchObject({ action: "send_msg", params: { group_id: 77, message: `旁路 ${command}` } });
