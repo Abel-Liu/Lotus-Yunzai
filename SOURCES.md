@@ -22,3 +22,5 @@ QQ 空间与图片公告已通过独立桥接层的模拟测试；尚未进行�
 本功能参考[MiyoQian fc49497c860b504bcffe05a8c3c37f7f6659b3fa](https://github.com/Marchen-orz/MiyoQian/commit/fc49497c860b504bcffe05a8c3c37f7f6659b3fa)中cloud_games.py的凭据获取顺序与组合凭据签名逻辑，由TypeScript独立适配实现，共享认证与钱包请求结构，保留上游许可协议[MIT](licenses/MiyoQian-MIT.txt)，所有凭据仅在本地使用且不上传用户凭据。
 
 云星铁实现依据官方 https://sr.mihoyo.com/cloud/ 实际引用的 https://webstatic.mihoyo.com/common/clgm-web-app/sr/js/combo-web.7d4a7ffa.js 与 https://webstatic.mihoyo.com/common/clgm-web-app/sr/js/web.59822cd2.js 公开协议配置，使用 app_id=8 与 hkrpg_cn 参数，兼容既有云原神与云绝区零认证和钱包签到流程，不提交用户 HAR 或登录凭据。
+
+宿主旧HTML兼容渲染依赖升级为 Shotium npm 0.15.0，固定对应上游 sj817/shotium（提交 ed81b288815f5bd48c5c6c59bf0f5553284b8d96），纳入原生资源生命周期、缓存和内存修复；本次与子模块同步均为按需范围适配并保留历史采用点，保持原有许可证及素材来源不变，并非整仓同步。
