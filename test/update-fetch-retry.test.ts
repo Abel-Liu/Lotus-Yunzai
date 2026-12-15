@@ -23,3 +23,26 @@ test('process diagnostics retain bounded stderr without publishing it; timeout i
  expect(ok).toBe(false);expect(captured.length).toBe(64*1024);
  let timedOut=false;expect(await runUpdateProcess(process.cwd(),{},[process.execPath,'-e','setInterval(()=>{},1000)'],100,undefined,result=>{timedOut=result.timedOut})).toBe(false);expect(timedOut).toBe(true);
 });
+
+test('scheduled Git fetch uses the configured outbound proxy without inheriting unrelated process secrets', async () => {
+ const { configureOutboundProxy } = await import('../packages/http/outbound-proxy.ts');
+ configureOutboundProxy('http://127.0.0.1:17891');
+ const before = { PATH: process.env.PATH, GIT_TERMINAL_PROMPT: '0' };
+ try {
+  let attempts = 0;
+  expect(await runUpdateFetch('.', before, ['git', 'fetch'], undefined, {
+   pause: async () => {},
+   run: async (_directory, env, _command, _timeout, _signal, diagnostic) => {
+    attempts++;
+    expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:17891/');
+    expect(env.http_proxy).toBe(env.HTTPS_PROXY);
+    expect(env.GIT_TERMINAL_PROMPT).toBe('0');
+    expect(Object.keys(env).sort()).toEqual(['HTTPS_PROXY', 'HTTP_PROXY', 'PATH', 'GIT_TERMINAL_PROMPT', 'https_proxy', 'http_proxy'].sort());
+    diagnostic?.({ code: attempts === 1 ? 128 : 0, timedOut: false, stderr: 'Connection reset by peer' });
+    return attempts === 2;
+   },
+  })).toBe(true);
+  expect(attempts).toBe(2);
+  expect(before).not.toHaveProperty('HTTPS_PROXY');
+ } finally { configureOutboundProxy(undefined); }
+});

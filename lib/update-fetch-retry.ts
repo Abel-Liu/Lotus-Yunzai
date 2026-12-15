@@ -1,5 +1,6 @@
 import { setTimeout as pause } from "node:timers/promises";
 import { runUpdateProcess } from "./update-build.ts";
+import { getOutboundProxyAddress } from "../packages/http/outbound-proxy.ts";
 
 export { retryableGitFetchFailure } from "./git-network-errors.ts";
 import { retryableGitFetchFailure } from "./git-network-errors.ts";
@@ -16,6 +17,8 @@ export async function runUpdateFetch(
 ): Promise<boolean> {
   signal?.throwIfAborted();
   const run = options?.run ?? runUpdateProcess;
+  const proxy = getOutboundProxyAddress();
+  const networkEnv = proxy ? { ...env, HTTP_PROXY: proxy, HTTPS_PROXY: proxy, http_proxy: proxy, https_proxy: proxy } : env;
   for (let attempt = 0; attempt < 3; attempt++) {
     signal?.throwIfAborted();
     let rejectAbort!: (reason?: unknown) => void;
@@ -28,7 +31,7 @@ export async function runUpdateFetch(
       let success: boolean;
       try {
         success = await Promise.race([
-          run(directory, env, command, 15000, signal, result => { diagnostic = result; }),
+          run(directory, networkEnv, command, 15000, signal, result => { diagnostic = result; }),
           aborted,
         ]);
       } catch {
