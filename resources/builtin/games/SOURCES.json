@@ -15132,8 +15132,10 @@
       },
       {
         "path": "meta-gs/info/pool.js",
-        "bytes": 40417,
-        "sha256": "90702151dfe518a6f04733edbb97e5c370e1f1cb578fd2d0fc38664dc24150e9"
+        "bytes": 40791,
+        "sha256": "88cb362786c94ef9d37e1360df30c0803141ab2fa5dfd27b1881e087da4697de",
+        "upstreamRepository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "upstreamRevision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe"
       },
       {
         "path": "meta-gs/material/abbr.js",
@@ -15397,8 +15399,10 @@
       },
       {
         "path": "meta-gs/material/data.json",
-        "bytes": 82457,
-        "sha256": "14d355b20b6edbac96de5c38baa62c608bd8019a091de516aacd51e7b75b4cde"
+        "bytes": 82731,
+        "sha256": "bbd8bd9a81eff90b2b86558d8857be5b41cf4c8bab15d57ae8fa250efb1aca50",
+        "upstreamRepository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "upstreamRevision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe"
       },
       {
         "path": "meta-gs/material/gem/哀叙冰玉.webp",
@@ -38765,6 +38769,41 @@
         "bytes": 1085,
         "sha256": "6c10db94c2446a85a25c2bbffc6d33c4db0f8f22ed4b19e7697736381eb62fb1",
         "sourcePath": "LICENSE"
+      },
+      {
+        "path": "meta-gs/character/安娜丝塔夏/data.json",
+        "bytes": 69693,
+        "sha256": "69a709be2e89b4cf61139580f613f9d0dbab9b0c7cdc595500a824bb04401e42",
+        "upstreamRepository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "upstreamRevision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe"
+      },
+      {
+        "path": "meta-gs/character/阿罗夏/imgs/side.webp",
+        "bytes": 5100,
+        "sha256": "1f4dd6fddf33234560745ed1eb8b11a2115d7df7d2aaff9f4b626e87d0d973bb",
+        "upstreamRepository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "upstreamRevision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe"
+      },
+      {
+        "path": "meta-gs/material/weekly/光溢幻象的冠冕.webp",
+        "bytes": 28558,
+        "sha256": "028980e4d8fbf5b11d2211b3af5aed61027f83ace87eef2d7a980505b9004310",
+        "upstreamRepository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "upstreamRevision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe"
+      },
+      {
+        "path": "meta-gs/material/weekly/光溢幻象的根源.webp",
+        "bytes": 32350,
+        "sha256": "86f2572cf5856ae530c63600c9c685378fdaaf43b6880d2e55c87a868a179022",
+        "upstreamRepository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "upstreamRevision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe"
+      },
+      {
+        "path": "meta-gs/material/weekly/光溢幻象的甲胄.webp",
+        "bytes": 15992,
+        "sha256": "6de0559c29d060ee1584a0c2a358dfd4c64282a6bff307ec43bc4fe2e9e344e3",
+        "upstreamRepository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "upstreamRevision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe"
       }
     ],
     "upstreamPatches": [
@@ -38799,6 +38838,47 @@
           {
             "path": "meta-sr/character/星神★阿哈/imgs/face.webp",
             "blob": "b28890631cc0ba55e32495effb8a9c22d09e0317"
+          }
+        ]
+      },
+      {
+        "repository": "https://github.com/yoimiya-kokomi/miao-plugin",
+        "revision": "d0048a0ac0459fc2739279fb020cd977f3afbdbe",
+        "files": [
+          {
+            "path": "meta-gs/character/安娜丝塔夏/data.json",
+            "blob": "5aa2b0a98be265885238925ed55e252fcbae5592",
+            "sha256": "69a709be2e89b4cf61139580f613f9d0dbab9b0c7cdc595500a824bb04401e42"
+          },
+          {
+            "path": "meta-gs/character/阿罗夏/imgs/side.webp",
+            "blob": "df7395a9194a05ab0977230b030a7aa17db3326b",
+            "sha256": "1f4dd6fddf33234560745ed1eb8b11a2115d7df7d2aaff9f4b626e87d0d973bb"
+          },
+          {
+            "path": "meta-gs/info/pool.js",
+            "blob": "642d85aa158e3bfc9adeb5a2085dbb0a3a4a0caf",
+            "sha256": "88cb362786c94ef9d37e1360df30c0803141ab2fa5dfd27b1881e087da4697de"
+          },
+          {
+            "path": "meta-gs/material/data.json",
+            "blob": "ee7fc7b8487db228ebfc941e96cfa268c1e805ad",
+            "sha256": "bbd8bd9a81eff90b2b86558d8857be5b41cf4c8bab15d57ae8fa250efb1aca50"
+          },
+          {
+            "path": "meta-gs/material/weekly/光溢幻象的冠冕.webp",
+            "blob": "4889ded8b9eed279636dcb5512d0fe615c546c84",
+            "sha256": "028980e4d8fbf5b11d2211b3af5aed61027f83ace87eef2d7a980505b9004310"
+          },
+          {
+            "path": "meta-gs/material/weekly/光溢幻象的根源.webp",
+            "blob": "5e83a1d89963252bf030fc66cda2c4f33031babe",
+            "sha256": "86f2572cf5856ae530c63600c9c685378fdaaf43b6880d2e55c87a868a179022"
+          },
+          {
+            "path": "meta-gs/material/weekly/光溢幻象的甲胄.webp",
+            "blob": "f12f13bba178ba5ca815e92f3cb3c7b6a06be0f2",
+            "sha256": "6de0559c29d060ee1584a0c2a358dfd4c64282a6bff307ec43bc4fe2e9e344e3"
           }
         ]
       }

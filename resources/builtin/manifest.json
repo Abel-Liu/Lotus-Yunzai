@@ -53273,8 +53273,8 @@
     },
     {
       "path": "resources/builtin/games/SOURCES.json",
-      "bytes": 1686412,
-      "sha256": "c812ea9967d8d977bb6cdd5a7d3182ae0961d7737cf0d08cc613fa67f3179624"
+      "bytes": 1690308,
+      "sha256": "0693b635ee37cceed39a8e978b784820020b0e55c7b4710bfac735f7793bd13c"
     },
     {
       "path": "resources/builtin/games/flower-fonts/font/HYWH-65W.ttf",
@@ -63543,8 +63543,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/安娜丝塔夏/data.json",
-      "bytes": 69681,
-      "sha256": "55d968ecb7b2be5314054ebd8d5e54cddaeb613747787740b337d3b9e89c400d"
+      "bytes": 69693,
+      "sha256": "69a709be2e89b4cf61139580f613f9d0dbab9b0c7cdc595500a824bb04401e42"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/安娜丝塔夏/icons/cons-1.webp",
@@ -71947,6 +71947,11 @@
       "sha256": "e82be9b5981c6e4446a29ba231953bbc772495ade4a5fb026760438b59a71a23"
     },
     {
+      "path": "resources/builtin/games/miao/meta-gs/character/阿罗夏/imgs/side.webp",
+      "bytes": 5100,
+      "sha256": "1f4dd6fddf33234560745ed1eb8b11a2115d7df7d2aaff9f4b626e87d0d973bb"
+    },
+    {
       "path": "resources/builtin/games/miao/meta-gs/character/阿罗夏/imgs/splash.webp",
       "bytes": 306848,
       "sha256": "7adcf612f76e2ad8c11932565484617cb36797a45cf517d3c06d7417afd8c5c5"
@@ -72758,8 +72763,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/info/pool.js",
-      "bytes": 40417,
-      "sha256": "90702151dfe518a6f04733edbb97e5c370e1f1cb578fd2d0fc38664dc24150e9"
+      "bytes": 40791,
+      "sha256": "88cb362786c94ef9d37e1360df30c0803141ab2fa5dfd27b1881e087da4697de"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/material/abbr.js",
@@ -73023,8 +73028,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/material/data.json",
-      "bytes": 82457,
-      "sha256": "14d355b20b6edbac96de5c38baa62c608bd8019a091de516aacd51e7b75b4cde"
+      "bytes": 82731,
+      "sha256": "bbd8bd9a81eff90b2b86558d8857be5b41cf4c8bab15d57ae8fa250efb1aca50"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/material/gem/哀叙冰玉.webp",
@@ -75175,6 +75180,21 @@
       "path": "resources/builtin/games/miao/meta-gs/material/weekly/傀儡的悬丝.webp",
       "bytes": 16976,
       "sha256": "781694aed48aa3608ad51ec555b99a282ee72077dff8e399b93bfa5fcb33a96b"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/material/weekly/光溢幻象的冠冕.webp",
+      "bytes": 28558,
+      "sha256": "028980e4d8fbf5b11d2211b3af5aed61027f83ace87eef2d7a980505b9004310"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/material/weekly/光溢幻象的根源.webp",
+      "bytes": 32350,
+      "sha256": "86f2572cf5856ae530c63600c9c685378fdaaf43b6880d2e55c87a868a179022"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/material/weekly/光溢幻象的甲胄.webp",
+      "bytes": 15992,
+      "sha256": "6de0559c29d060ee1584a0c2a358dfd4c64282a6bff307ec43bc4fe2e9e344e3"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/material/weekly/凶将之手眼.webp",

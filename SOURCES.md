@@ -24,3 +24,5 @@ QQ 空间与图片公告已通过独立桥接层的模拟测试；尚未进行�
 云星铁实现依据官方 https://sr.mihoyo.com/cloud/ 实际引用的 https://webstatic.mihoyo.com/common/clgm-web-app/sr/js/combo-web.7d4a7ffa.js 与 https://webstatic.mihoyo.com/common/clgm-web-app/sr/js/web.59822cd2.js 公开协议配置，使用 app_id=8 与 hkrpg_cn 参数，兼容既有云原神与云绝区零认证和钱包签到流程，不提交用户 HAR 或登录凭据。
 
 宿主旧HTML兼容渲染依赖升级为 Shotium npm 0.15.0，固定对应上游 sj817/shotium（提交 ed81b288815f5bd48c5c6c59bf0f5553284b8d96），纳入原生资源生命周期、缓存和内存修复；本次与子模块同步均为按需范围适配并保留历史采用点，保持原有许可证及素材来源不变，并非整仓同步。
+
+本次 Lotus-Yunzai 宿主内置资源增量取自原上游 yoimiya-kokomi/miao-plugin（遵循 AGPL-3.0 协议，游戏素材权属保留）固定 SHA d0048a0ac0459fc2739279fb020cd977f3afbdbe，并同步更新原神子模块指针。内容涵盖原神 7.3 上半卡池（上游记录 2026-12-16 06:00 至 2027-01-05 17:59:59，角色安娜丝塔夏、达妮卡，原神武器银昼、春潮，四星阿罗夏、莱依拉、砂糖）、安娜丝塔夏周本材料由「？？？」更新为「光溢幻象的冠冕」，以及新增三张周本材料图与阿罗夏侧面图。本次核验范围仅限所涉 7 个文件的比对，确认除此增量外无结构差异，保留旧 fork 已吸收差异和历史来源，不作整仓覆盖声明。
