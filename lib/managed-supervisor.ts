@@ -1,4 +1,6 @@
 import { pruneUpdateBackups } from "./update-backup-cleanup.ts";
+import { readLocalConfig } from "./config.ts";
+import { configureOutboundProxy } from "../packages/http/outbound-proxy.ts";
 import { readAppliedUpdateReports, type AppliedUpdateReport } from "./update-report.ts";
 import { createTranslator as createTextTranslator } from "../packages/i18n/index.ts";
 import messageCatalog from "../i18n/zh-CN.json";
@@ -134,6 +136,7 @@ export function createManagedSupervisor(directory: string, options: {
     };
     try {
       report("checking");
+      configureOutboundProxy((await readLocalConfig(rootUrl, "bot")).proxyAddress);
       if (!await storageMatches()) return;
       await pruneUpdateBackups(root, 8 * 1024 ** 3).catch(error => console.warn(error));
       const directories = new Map(request.directories.map(({ name, path, packageName }) => [name, { path, packageName }]));
