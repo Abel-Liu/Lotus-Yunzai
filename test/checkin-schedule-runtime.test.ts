@@ -421,3 +421,26 @@ test('plan generation completes before readiness while first notification waits 
  const runtime=createCheckinScheduleRuntime({store,signal:signal.signal,config:{},listProfiles:async()=>[{qq:'10001',profileId:1,enabled:true}],runProfile:async()=>{throw Error('unexpected sign')},noticeReady:async()=>{waiting.resolve();return ready.promise},onNotice:async()=>{delivered++;return{status:'confirmed'}}});
  try{const pending=runtime.generateTomorrow();await waiting.promise;expect(delivered).toBe(0);ready.resolve(true);await pending;expect(delivered).toBe(1);}finally{signal.abort();await runtime.stop();await rm(directory,{recursive:true,force:true})}
 });
+
+test('weekly plan generation catches up after startup on its due day without running check-in early', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'lotus-checkin-weekly-catchup-'));
+  const { store, nextCommit } = observePlanWrites(directory);
+  const at = Date.parse('2026-12-16T08:00:00+08:00');
+  const { tomorrow } = checkinScheduleClock(at);
+  const controller = new AbortController();
+  let runs = 0;
+  const runtime = createCheckinScheduleRuntime({
+    store, signal: controller.signal, now: () => at, startupCatchUpDelayMs: 0,
+    config: { mode: 'fixed', fixed_time: '07:00', plan_generate_cron: '0 30 7 * * 3', run_due_cron: '0 0 23 * * *' },
+    listProfiles: async () => [{ qq: '10001', profileId: 1, enabled: true }],
+    runProfile: async () => { runs++; return { status: 'complete', ok: true, stage: 'checkin' }; },
+  });
+  const committed = nextCommit(tomorrow);
+  try {
+    runtime.start();
+    await committed;
+    const plan = await store.read(tomorrow);
+    expect(plan?.entries.map(({ qq, profileId }) => [qq, profileId])).toEqual([['10001', 1]]);
+    expect(runs).toBe(0);
+  } finally { controller.abort(); await runtime.stop(); await rm(directory, { recursive: true, force: true }); }
+});

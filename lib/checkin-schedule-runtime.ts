@@ -3,6 +3,7 @@ import { createTranslator as createTextTranslator } from "../packages/i18n/index
 import messageCatalog from "../i18n/zh-CN.json";
 const $t = createTextTranslator("core", messageCatalog.messages);
 import { Job } from "node-schedule";
+import { createRequire } from "node:module";
 import { isDeepStrictEqual } from "node:util";
 import type { CheckinNotifyResult } from "./checkin-notify.ts";
 import { notifyCheckinPlan } from "./checkin-plan-notice.ts";
@@ -54,6 +55,22 @@ function dailySecond(rule: string) {
   if (!fixed) return;
   const [second, minute, hour] = fixed.slice(1).map(Number) as [number, number, number];
   if (second < 60 && minute < 60 && hour < 24) return hour * 3600 + minute * 60 + second;
+}
+
+const cronParser = createRequire(import.meta.resolve("node-schedule"))("cron-parser") as {
+  parseExpression(rule: string, options: { tz: string; currentDate: Date }): { prev(): { toDate(): Date } };
+};
+
+export function hasElapsedCheckinPlanOccurrence(rule: string, at: number): boolean {
+  const normalized = normalizeCron(rule);
+  if (!normalized) return false;
+  const threshold = dailySecond(normalized);
+  const clock = checkinScheduleClock(at);
+  if (threshold !== undefined) return clock.minute * 60 + Math.floor(at / 1000) % 60 >= threshold;
+  try {
+    const last = cronParser.parseExpression(normalized, { tz: "Asia/Shanghai", currentDate: new Date(at + 1) }).prev().toDate().getTime();
+    return last <= at && checkinScheduleClock(last).date === clock.date;
+  } catch { return false; }
 }
 
 export function createCheckinScheduleRuntime({
@@ -143,9 +160,7 @@ export function createCheckinScheduleRuntime({
   }
   function catchUp() {
     const at = now();
-    const threshold = dailySecond(planJob?.rule ?? normalizeCron(config.plan_generate_cron) ?? planCron);
-    const clock = checkinScheduleClock(at);
-    if (threshold !== undefined && clock.minute * 60 + Math.floor(at / 1000) % 60 >= threshold) return prepare(config, at, false);
+    if (hasElapsedCheckinPlanOccurrence(planJob?.rule ?? normalizeCron(config.plan_generate_cron) ?? planCron, at)) return prepare(config, at, false);
   }
 
   function trigger(communityRetriesOnly = false) {
