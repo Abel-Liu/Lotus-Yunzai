@@ -59828,8 +59828,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/data.json",
-      "bytes": 43490,
-      "sha256": "cfceeef669486ac8872d34818983bbcf62a784a9fbd7dd29690be1d59b213011"
+      "bytes": 44136,
+      "sha256": "e572ec69cbdaf04cd682c0defb0b2cb76fc5aa78d3711236de81f1a7ff75d0b5"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/extra.js",
@@ -63543,8 +63543,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/安娜丝塔夏/data.json",
-      "bytes": 69693,
-      "sha256": "69a709be2e89b4cf61139580f613f9d0dbab9b0c7cdc595500a824bb04401e42"
+      "bytes": 69694,
+      "sha256": "7dddb90eb6b425a2610f8021d8a4d3aad05cafaf2891120042c4000ac80f7da7"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/安娜丝塔夏/icons/cons-1.webp",
@@ -70292,6 +70292,86 @@
       "sha256": "d7ced9d0ff650117a149c9b6dc763790644e8ddeb35c83727d5467bd3e79ebcd"
     },
     {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/data.json",
+      "bytes": 25747,
+      "sha256": "f0071f1facb19a1abd9609be5da51cf798c14294ccf807b94734ec843c385d59"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/cons-1.webp",
+      "bytes": 5644,
+      "sha256": "09dd111c80cb9098fb6f5e66836b768b678978c6be6a75c23ab28a2c4427918c"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/cons-2.webp",
+      "bytes": 4488,
+      "sha256": "67d85cd90e6ddea4f6cab44cf8bfbc0a249a3a9a3383996e94366a63c98aa777"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/cons-3.webp",
+      "bytes": 5372,
+      "sha256": "b8ddeaf70e94cca6468af1111a3a0736b9c253941dac079107f74aeea5d8b817"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/cons-4.webp",
+      "bytes": 4762,
+      "sha256": "dc4651a7dfd386e03de805cd91102269d800a96d3e99e6e612f9263f5ff1f239"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/cons-5.webp",
+      "bytes": 5250,
+      "sha256": "4f1ebc466bdc242f31e533bb671e5ca99bfe26416fcb8416a06f6e0e3d8c0845"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/cons-6.webp",
+      "bytes": 3820,
+      "sha256": "4507c6ff58345e9f082d7c1c26a5b45ae41dfc94eabc778a987897f441e69e01"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/passive-0.webp",
+      "bytes": 5268,
+      "sha256": "b2cac74a3548b91d573452c40b4ef9a00c850bae6d7efad52188a8707b57264b"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/passive-1.webp",
+      "bytes": 5786,
+      "sha256": "be261bae7e2868e4d339094e668cb9080ab61a38884e0042807a4297acb18290"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/passive-2.webp",
+      "bytes": 3488,
+      "sha256": "67a63b7930c03a02c19deb6b7ab5f6b88a83ebb999280260f0a8fe3bfe029276"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/passive-3.webp",
+      "bytes": 4474,
+      "sha256": "d4ca897999db6ccdeea48a7bb6f63fd917377ea44025adcf87f08aa2bfecc4e6"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/talent-e.webp",
+      "bytes": 5538,
+      "sha256": "8f398aa8b29b2b42ee415ce4e61fb8ac5af4d95b2382c76807aea49cd8c32bc6"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/icons/talent-q.webp",
+      "bytes": 2872,
+      "sha256": "92f80b833bd3c9fef2e1c66411395251e3aba60e03376e2270ca7b2f7b64638e"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/imgs/card.webp",
+      "bytes": 60632,
+      "sha256": "805989009921756808e515ee3547aa093fa9e18c59ed3b23b81b9241425bbb01"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/imgs/face.webp",
+      "bytes": 30942,
+      "sha256": "767d96b624d968e1eab644e5a089692838b29a5d736fe75c481a622c6c4647db"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/萍末/imgs/splash.webp",
+      "bytes": 542548,
+      "sha256": "0ac76fc6788a4ad8aab5a9a7caf49d71ffa6a9c78f95828ec00fe094dccf715d"
+    },
+    {
       "path": "resources/builtin/games/miao/meta-gs/character/蓝砚/artis.js",
       "bytes": 466,
       "sha256": "c042e9c9c34fc172e79716074bcc1ceb0e7831d0e564412c85ea334a9d8bcf91"
@@ -72460,6 +72540,86 @@
       "path": "resources/builtin/games/miao/meta-gs/character/雷电将军/imgs/splash0.webp",
       "bytes": 639172,
       "sha256": "d0f642d566a010ec77491e639ee49e3cabfc5019d060746a8e7395015f41fb63"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/data.json",
+      "bytes": 19488,
+      "sha256": "0f851c3b4e43930363939a7b31ac23b8101db7e36cf8c059462b282f1f532dac"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/cons-1.webp",
+      "bytes": 4972,
+      "sha256": "695cc9be58ef8f45cd60404b61fe20b4cde77ff803c4abda1f732b6c8f3755fd"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/cons-2.webp",
+      "bytes": 4514,
+      "sha256": "61b46916d875f91791fd19def1fb1f63922bfd756dc5d45d3b205a092f529802"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/cons-3.webp",
+      "bytes": 4654,
+      "sha256": "4b8dabc10c3dac28c96e2e544500f16a8a734f88c28588d4ac8835ebc37d6604"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/cons-4.webp",
+      "bytes": 5310,
+      "sha256": "26316152bc6abf14605e85f6d8265e5ea3be08efa1a4d3364d7570a4bc5b1688"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/cons-5.webp",
+      "bytes": 5374,
+      "sha256": "8844844e6ce05dc9e75193aa6510bdaff75ccfa959d63e2476104ea26b9d7999"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/cons-6.webp",
+      "bytes": 4410,
+      "sha256": "0fdecaa0fe4b0bde1b9e0c6e7566a36ee6de9e90f9989222bf7d73f620b31479"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/passive-0.webp",
+      "bytes": 4106,
+      "sha256": "b2812f6316059999d217a4c429b2339a5e4485752bd408ea9ff235df082429a8"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/passive-1.webp",
+      "bytes": 4398,
+      "sha256": "e8fee11d5ede73930d80408d0fde7ad86420188b9089a26312e3f2a866b38c08"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/passive-2.webp",
+      "bytes": 1424,
+      "sha256": "1ea6aefa2aff6710b4d2876b64c5e050cfea9de0427c491e6b36e98f29290b5a"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/passive-3.webp",
+      "bytes": 4314,
+      "sha256": "9b86202f8390a2f89874e4c81a1e0c0703fb373df95e86d4e8f3a4220821b81d"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/talent-e.webp",
+      "bytes": 4654,
+      "sha256": "e137f3a51313cf820d5630eaa4c4a786b4b641088703843ba62948e54227f442"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/icons/talent-q.webp",
+      "bytes": 3272,
+      "sha256": "cee6558b789e774613a2a18da42c86c02a5372fd6b8fc3df952491a659d980ea"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/imgs/card.webp",
+      "bytes": 67674,
+      "sha256": "7862ddf8062d97383f302a8f6d15b7c681b90996d9c6e8295d88aff7b65c4a87"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/imgs/face.webp",
+      "bytes": 29528,
+      "sha256": "6e6ceee7d028b3af95c933ddf46b30bf01938a6f9cec7f056f39d8aad96ae3fc"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/青枰/imgs/splash.webp",
+      "bytes": 428138,
+      "sha256": "03c22849d3267a8f16347a76acc01927a7d754a4b5acba04260b32890c55336f"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/香菱/calc.js",
@@ -79090,6 +79250,26 @@
       "path": "resources/builtin/games/miao/meta-gs/weapon/polearm/白缨枪/icon.webp",
       "bytes": 11892,
       "sha256": "7f85ffd6d0fac5dcee58ed0fa59851b74ad53218ddeb89892b7825a86fabbe83"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/weapon/polearm/萍末专武/awaken.webp",
+      "bytes": 17186,
+      "sha256": "0022fe8d39e4bd6f40acfde0a2f8f9e25000c2d7043fda690d69531499608cb4"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/weapon/polearm/萍末专武/data.json",
+      "bytes": 1556,
+      "sha256": "565b8a02b0185df4067ca34270df9cdc354ff936e95d7ab5df340511c53d998d"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/weapon/polearm/萍末专武/gacha.webp",
+      "bytes": 28004,
+      "sha256": "6c9219278855bf51cabf7eff46d95e29ee701bd757abfdc2a1d0cd1b9168ff62"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/weapon/polearm/萍末专武/icon.webp",
+      "bytes": 17186,
+      "sha256": "0022fe8d39e4bd6f40acfde0a2f8f9e25000c2d7043fda690d69531499608cb4"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/weapon/polearm/薙草之稻光/awaken.webp",
