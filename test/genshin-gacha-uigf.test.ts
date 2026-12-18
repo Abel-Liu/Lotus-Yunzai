@@ -135,7 +135,7 @@ test("UIGF 日期按明确偏移跨日调整，显式旧 Miao 模式保留原国
   }
 });
 
-test("UIGF 导出兼容旧 v2.3 与默认 v4.0，精确正序且不透传额外字段", () => {
+test("UIGF 导出兼容旧 v2.3 与默认 v4.2，精确正序且不透传额外字段", () => {
   const original = Object.freeze({
     301: Object.freeze([Object.freeze(full({ id: newId, item_id: undefined, cookie: "fixture", is_up: true })),
       Object.freeze(full({ authkey: "fixture", url: "fixture" }))]),
@@ -145,7 +145,7 @@ test("UIGF 导出兼容旧 v2.3 与默认 v4.0，精确正序且不透传额外�
   const info = { export_time: "2023-11-01 16:09:10", export_timestamp: "1698826150",
     export_app: "Lotus-Yunzai", export_app_version: "test" };
   expect(legacy.info).toEqual({ ...info, uid, lang: "zh-cn", uigf_version: "v2.3" });
-  expect(latest.info).toEqual({ ...info, version: "v4.0" });
+  expect(latest.info).toEqual({ ...info, version: "v4.2" });
   if (!("list" in legacy) || !("hk4e" in latest)) throw new Error("UIGF fixture format");
   expect(latest.hk4e).toEqual([{ uid, lang: "zh-cn", timezone: 8, list: legacy.list }]);
   expect(legacy.list).toEqual([

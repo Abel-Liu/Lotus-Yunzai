@@ -46,7 +46,7 @@ test("UIGF 精确选取指定星铁 UID，保留必填字段和可选元数据",
   expect(() => selectStarRailUigf({ ...document, hkrpg: undefined }, { uid })).toThrow("没有星铁账号列表");
 });
 
-test("SRGF 与 UIGF v4.0 兼容旧 Miao 六池输出，默认 v4.1 可标准导出六池", () => {
+test("SRGF 与 UIGF v4.0 兼容旧 Miao 六池输出，默认 v4.2 可标准导出六池", () => {
   const types: StarRailUigfPool[] = ["11", "12", "21", "22", "2", "1"];
   const all = types.map((type, index) =>
     row({ id: String(BigInt(id) + BigInt(index)), gacha_type: type, gacha_id: String(2000 + index) }));
@@ -56,7 +56,7 @@ test("SRGF 与 UIGF v4.0 兼容旧 Miao 六池输出，默认 v4.1 可标准导�
   expect(() => selectStarRailUigf(srgf(all, 8, "other"), { uid })).toThrow("不支持星铁联动");
   expect(() => selectStarRailUigf(v4(all, 8, "v4.0", "other"), { uid })).toThrow("不支持星铁联动");
   const output = exportStarRailUigf(legacy, options);
-  expect(output.info).toEqual({ version: "v4.1", export_time: "2025-09-07 05:30:11",
+  expect(output.info).toEqual({ version: "v4.2", export_time: "2025-09-07 05:30:11",
     export_timestamp: 1757194211, export_app: "Lotus-Yunzai", export_app_version: "test" });
   if (!("hkrpg" in output)) throw new Error("expected UIGF");
   expect(output.hkrpg[0].list.map(({ gacha_type }) => gacha_type)).toEqual(types);
