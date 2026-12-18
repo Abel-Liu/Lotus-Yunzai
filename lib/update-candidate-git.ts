@@ -190,31 +190,32 @@ export async function readUpdateAvailability(directory: string, signal: AbortSig
 export async function fetchUpdateCandidate(directory: string, signal?: AbortSignal, force = false): Promise<UpdateCandidateResult> {
   signal?.throwIfAborted();
   const unavailable = { status: "unavailable" } as const;
+  const blocked = (stage: string) => { console.warn("[update-check]", {stage}); return unavailable; };
   const dirtyResult = { status: "dirty" } as const;
   const git = createLocalGit();
-  if (!git) return unavailable;
+  if (!git) return blocked("local-git");
 
   try {
     const checkout = await realpath(directory);
     const valid = checkout === resolve(directory) && await isGitCheckout(git, checkout);
     signal?.throwIfAborted();
-    if (!valid) return unavailable;
+    if (!valid) return blocked("checkout");
     const [upstream, current, dirty] = await Promise.all([
       readUpstream(git, checkout), gitHead(git, checkout), isUpdateWorktreeDirty(git, checkout),
     ]);
     signal?.throwIfAborted();
     if (!force && dirty === true) return dirtyResult;
-    if (!upstream || !current || dirty === undefined) return unavailable;
+    if (!upstream || !current || dirty === undefined) return blocked("local-metadata");
 
     const ref = `refs/lotus-yunzai/update/${crypto.randomUUID()}`;
     const release = releaseRef(checkout, ref);
     let handoff = false;
     try {
-      if (!await fetchUpstream(checkout, upstream, ref, signal)) return unavailable;
+      if (!await fetchUpstream(checkout, upstream, ref, signal)) return blocked("fetch");
       const inspect = createLocalGit();
       const valid = inspect && await isGitCheckout(inspect, checkout);
       signal?.throwIfAborted();
-      if (!inspect || !valid) return unavailable;
+      if (!inspect || !valid) return blocked("checkout-recheck");
       const [output, latest, latestUpstream, latestDirty] = await Promise.all([
         inspect(checkout, ["rev-parse", "--verify", `${ref}^{commit}`]), gitHead(inspect, checkout),
         readUpstream(inspect, checkout), isUpdateWorktreeDirty(inspect, checkout),
@@ -223,9 +224,9 @@ export async function fetchUpdateCandidate(directory: string, signal?: AbortSign
       if (!force && latestDirty === true) return dirtyResult;
       if (latestDirty === undefined || latest !== current || latestUpstream?.branch !== upstream.branch ||
           latestUpstream.remote !== upstream.remote || latestUpstream.merge !== upstream.merge ||
-          latestUpstream.url !== upstream.url) return unavailable;
+          latestUpstream.url !== upstream.url) return blocked("workspace-recheck");
       const candidate = output?.trim();
-      if (!candidate || !isGitRevision(candidate)) return unavailable;
+      if (!candidate || !isGitRevision(candidate)) return blocked("candidate-ref");
 
       let status: "ready" | "current" | "ahead" | "diverged" = "current";
       if (force) {
@@ -233,7 +234,7 @@ export async function fetchUpdateCandidate(directory: string, signal?: AbortSign
       } else if (candidate !== current) {
         const output = await inspect(checkout, ["merge-base", current, candidate], true);
         signal?.throwIfAborted();
-        if (output === undefined) return unavailable;
+        if (output === undefined) return blocked("merge-base");
         const base = output.trim();
         status = base === current ? "ready" : base === candidate ? "ahead" : "diverged";
       }
@@ -246,6 +247,6 @@ export async function fetchUpdateCandidate(directory: string, signal?: AbortSign
     }
   } catch {
     signal?.throwIfAborted();
-    return unavailable;
+    return blocked("exception");
   }
 }

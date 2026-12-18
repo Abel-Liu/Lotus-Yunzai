@@ -46,3 +46,17 @@ test('scheduled Git fetch uses the configured outbound proxy without inheriting 
   expect(before).not.toHaveProperty('HTTPS_PROXY');
  } finally { configureOutboundProxy(undefined); }
 });
+
+test('fetch failure diagnostics classify errors and never copy URLs or credential stderr', async()=>{
+ const {updateFetchDiagnostic}=await import('../lib/update-fetch-retry.ts');
+ const secret='https://private-user:private-token@example.invalid/repo';
+ const row=updateFetchDiagnostic(`fatal: unable to access '${secret}': gnutls_handshake() failed`,2,128,false);
+ expect(row).toMatchObject({stage:'fetch',attempt:2,exitCode:128,timedOut:false,retryable:true,failureKind:'tls'});
+ expect(JSON.stringify(row)).not.toContain('private');expect(JSON.stringify(row)).not.toContain('example');
+ expect(updateFetchDiagnostic('HTTP/2 429',1,22,false)).toMatchObject({failureKind:'http',httpStatus:429});
+ expect(updateFetchDiagnostic('Authentication failed; TLS connection closed',1,128,false)).toMatchObject({failureKind:'auth',retryable:false});
+ const seen:unknown[]=[];
+ expect(await runUpdateFetch('/unused',{},['git'],undefined,{diagnostic:r=>{seen.push(r)},run:async()=>{throw Error(secret)}})).toBe(false);
+ expect(seen).toEqual([{stage:'fetch',attempt:1,exitCode:null,timedOut:false,retryable:false,failureKind:'process'}]);
+ expect(JSON.stringify(seen)).not.toContain('private-token');
+});
