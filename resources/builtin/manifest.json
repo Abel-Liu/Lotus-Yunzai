@@ -52938,8 +52938,8 @@
     },
     {
       "path": "plugins/starrail/panel-theme/relic-weights.ts",
-      "bytes": 15187,
-      "sha256": "2ebacc85427e4d553fb899448f604a3691f19739cea50831483843baf32150fa"
+      "bytes": 15189,
+      "sha256": "132d3fd9c74966030576176668b9092f469a56e332f0ac6f1d77db06dc279b80"
     },
     {
       "path": "plugins/starrail/panel-theme/static-panel-rules.json",
@@ -59828,8 +59828,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/data.json",
-      "bytes": 44136,
-      "sha256": "e572ec69cbdaf04cd682c0defb0b2cb76fc5aa78d3711236de81f1a7ff75d0b5"
+      "bytes": 44127,
+      "sha256": "98a3c98e66c163dd09a31e40709fab33141092187cefe13c1b6ca175d6b08bc8"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/extra.js",
@@ -63543,8 +63543,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/安娜丝塔夏/data.json",
-      "bytes": 69694,
-      "sha256": "7dddb90eb6b425a2610f8021d8a4d3aad05cafaf2891120042c4000ac80f7da7"
+      "bytes": 69685,
+      "sha256": "303ba33c8dae367631f4d409709eb008b82b88d8ae51e97b1047108866666772"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/character/安娜丝塔夏/icons/cons-1.webp",
