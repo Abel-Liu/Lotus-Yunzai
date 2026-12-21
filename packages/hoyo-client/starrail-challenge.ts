@@ -46,7 +46,7 @@ function requestHeaders(source: Source, cookie: string, query: URLSearchParams) 
   if (!cookie.includes("=") || !printable(cookie) || !printable(device.id) || !printable(device.fp)) {
     throw new HoyoRequestError("invalid-input", $t("starrail-challenge.text_a9e2b58042"));
   }
-  const appVersion = "2.118.1";
+  const appVersion = "2.121.0";
   const salt = "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs";
   const origin = "https://webstatic.mihoyo.com";
   const signed = new URLSearchParams(query);

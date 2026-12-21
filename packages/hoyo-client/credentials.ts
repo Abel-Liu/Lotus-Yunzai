@@ -13,7 +13,7 @@ export type HoyoTransport = ReadTransport;
 
 const passportOrigin = "https://passport-api.mihoyo.com";
 const webOrigin = "https://api-takumi.mihoyo.com";
-const appVersion = "2.118.1";
+const appVersion = "2.121.0";
 const signingSalt = "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs";
 const passportExchangeSdk = "2.44.0";
 const passportLifecycleId = randomUUID();

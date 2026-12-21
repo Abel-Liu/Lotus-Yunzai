@@ -94,7 +94,7 @@ const maxProbeItems = 128;
 const maxResponseItems = 1024;
 // The calculator includes per-character upgrade plans alongside the small inventory list.
 const maxResponseBytes = 12 * 1024 * 1024;
-const appVersion = "2.118.1";
+const appVersion = "2.121.0";
 const signingSalt = "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs";
 
 function object(value: unknown): Json | undefined {

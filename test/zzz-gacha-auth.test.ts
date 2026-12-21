@@ -59,7 +59,7 @@ test("档案国服授权 POST 严格绑定已选绝区零角色，只向官方�
     expect(JSON.parse(String(init.body))).toEqual({ auth_appid: "webview_gacha", game_biz: "nap_cn", game_uid: Number(uid), region });
     const headers = new Headers(init.headers);
     for (const [name, expected] of Object.entries({ Cookie: cookie, Host: "api-takumi.mihoyo.com", "Content-Type": "application/json",
-      Accept: "application/json", "User-Agent": "okhttp/4.9.3", "x-rpc-app_version": "2.118.1", "x-rpc-client_type": "5",
+      Accept: "application/json", "User-Agent": "okhttp/4.9.3", "x-rpc-app_version": "2.121.0", "x-rpc-client_type": "5",
       Referer: "https://app.mihoyo.com", Origin: "https://webstatic.mihoyo.com", "x-rpc-sys_version": "14", "x-rpc-channel": "mihoyo",
       "x-rpc-device_id": "fixture-device", "x-rpc-device_fp": "fixture-fp", "x-rpc-device_name": "Fixture",
       "x-rpc-device_model": "Fixture-Model",

@@ -78,7 +78,7 @@ function businessHeaders(captured: Captured, overseas: boolean, query: string, b
   const digest = createHash("md5").update(bbs ? `salt=${salt}&t=${time}&r=${nonce}` : `salt=${salt}&t=${time}&r=${nonce}&b=${body ?? ""}&q=${query}`).digest("hex");
   headers.set("DS", `${time},${nonce},${digest}`);
   if (bbs) { headers.set("x-rpc-client_type", "2"); headers.set("User-Agent", "okhttp/4.9.3"); }
-  headers.set("x-rpc-app_version", overseas ? "4.23.0" : "2.118.1");
+  headers.set("x-rpc-app_version", overseas ? "4.23.0" : "2.121.0");
   headers.set("x-rpc-challenge_path", originalPath(captured.url));
   if (captured.trace) headers.set("x-rpc-challenge_trace", captured.trace); else headers.delete("x-rpc-challenge_trace");
   const game = /\/hkrpg\//u.test(captured.url.pathname) ? "6" : /game_record_zzz/u.test(captured.url.pathname) ? "8" : /\/genshin\//u.test(captured.url.pathname) ? "2" : undefined;

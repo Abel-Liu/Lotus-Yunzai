@@ -45,7 +45,7 @@ test("三款游戏签到的活动、方法、身份和 Web DS 取固定官方路
       expect(headers.get("x-rpc-device_fp")).toBe("fixture-device-fp");
       const [time, nonce, hash] = headers.get("DS")!.split(",");
       expect(nonce).toMatch(/^[a-z0-9]{6}$/);
-      expect(hash).toBe(createHash("md5").update(`salt=4751cb5557bfad5e249e58462c39fb0a&t=${time}&r=${nonce}`).digest("hex"));
+      expect(hash).toBe(createHash("md5").update(`salt=d07ea534b4de60624e6fdeaab893c2f6&t=${time}&r=${nonce}`).digest("hex"));
       return Response.json({ retcode: 0, data: { is_sign: false, first_bind: false, total_sign_day: "6",
         role: { game_uid: Number(uid), region, game_biz: gameBiz } } });
     });

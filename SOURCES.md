@@ -31,3 +31,6 @@ AxiuCN/Axiu-Plugin@bae9d78e309334bbb475740d85e7a7f09981b001 (GPL-3.0，许可证
 
 
 已采用本仓自行实现的自动更新失败诊断。Git 获取失败时记录阶段、尝试次数、退出码、超时状态、是否可重试、失败类别及可识别的 HTTP 状态码。本地核验使用固定阶段名，日志排除标准错误原文、目录、URL 和凭据。保留原有三次有界尝试及代理策略，成功时不输出失败日志。历史故障根因仍待确认。
+
+
+依据 [paigramteam/simnet 的提交 cde9332](https://github.com/paigramteam/simnet/commit/cde9332a4285f5df9748c3f49b697ba7f34e246b)，Lotus-Yunzai 将米游社客户端版本标识更新至 2.121.0，并同步了社区签到和游戏签到使用的 Web DS 参数。其他签名模式沿用原有盐值，Web 签名未引入 Android 的新 DS 参数。

@@ -27,7 +27,7 @@ export function isGameRecordCookieExpired(error: unknown): boolean {
 }
 
 const origin = "https://api-takumi-record.mihoyo.com";
-const appVersion = "2.118.1";
+const appVersion = "2.121.0";
 const signingSalt = "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs";
 const records = {
   gs: { path: "/game_record/app/genshin/api/dailyNote", gameBiz: "hk4e_cn", regions: ["cn_gf01", "cn_qd01"], uid: /^[1-5]\d{8}$/u },

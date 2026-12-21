@@ -30,7 +30,7 @@ test("固定 Web GET 只发送该账号的普通 Cookie，投影官方任务字�
     expect(headers.get("x-rpc-client_type")).toBe("5");
     const [time, nonce, hash] = headers.get("DS")!.split(",");
     expect(nonce).toMatch(/^[a-z0-9]{6}$/u);
-    expect(hash).toBe(createHash("md5").update(`salt=4751cb5557bfad5e249e58462c39fb0a&t=${time}&r=${nonce}`).digest("hex"));
+    expect(hash).toBe(createHash("md5").update(`salt=d07ea534b4de60624e6fdeaab893c2f6&t=${time}&r=${nonce}`).digest("hex"));
     return Response.json({ retcode: 0, data: {
       uid: 67890, total_points: 5, already_received_points: 0, today_total_points: "120",
       states: [

@@ -46,7 +46,7 @@ export function buildDeviceFingerprintPayload(info: AndroidDeviceInfo,
     packageName: "com.mihoyo.hyperion", networkType: "WiFi", oaid: info.oaid, debugStatus: 0,
     ramCapacity: info.ramCapacity || "127991", magnetometer: "15.625x-28.25x-32.625",
     display: info.display || info.deviceFingerprint.split("/")[3] || info.deviceModel,
-    appInstallTimeDiff: 1733055335683, packageVersion: info.packageVersion || "2.118.1", gyroscope: "0.0x0.0x0.0",
+    appInstallTimeDiff: 1733055335683, packageVersion: info.packageVersion || "2.121.0", gyroscope: "0.0x0.0x0.0",
     batteryStatus: 99, hasKeyboard: 1, board: info.deviceBoard,
   };
   return { app_name: "bbs_cn", bbs_device_id: deviceGuid, device_fp: seed, device_id: deviceId,

@@ -52,7 +52,7 @@ test("planet check-in uses its dedicated activity, official region, v4 headers a
     expect(new Headers(init.headers).get("Cookie")).toBe(source.account.cookie);
     expect(new Headers(init.headers).get("x-rpc-device_fp")).toBe(source.device.fp);
     const [time, nonce, digest] = new Headers(init.headers).get("DS")!.split(",");
-    expect(digest).toBe(createHash("md5").update(`salt=4751cb5557bfad5e249e58462c39fb0a&t=${time}&r=${nonce}`).digest("hex"));
+    expect(digest).toBe(createHash("md5").update(`salt=d07ea534b4de60624e6fdeaab893c2f6&t=${time}&r=${nonce}`).digest("hex"));
     if (init.method === "POST") {
       expect(url.pathname).toBe("/event/luna/hyg/sign");
       expect(Object.fromEntries(url.searchParams)).toEqual({ lang: "zh-cn" });

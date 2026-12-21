@@ -59,8 +59,8 @@ export class BbsCheckinRequestError extends HoyoRequestError {
 
 const bbsOrigin = "https://bbs-api.miyoushe.com";
 const webOrigin = "https://webstatic.mihoyo.com";
-const appVersion = "2.118.1";
-const webSalt = "4751cb5557bfad5e249e58462c39fb0a";
+const appVersion = "2.121.0";
+const webSalt = "d07ea534b4de60624e6fdeaab893c2f6";
 const appSigningSalt = "t0qEgfub6cvueAPgR5m9aQWWVciEer7v";
 const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
 const uidKeys = ["stuid", "uid", "ltuid", "ltuid_v2", "account_id", "account_id_v2", "login_uid"];

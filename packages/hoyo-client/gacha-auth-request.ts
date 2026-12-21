@@ -5,7 +5,7 @@ import { createHash, randomInt } from "node:crypto";
 import type { ProfileRequestContext } from "@lotus-yunzai/account";
 import { HoyoRequestError } from "./errors.ts";
 
-const appVersion = "2.118.1";
+const appVersion = "2.121.0";
 const signingSalt = "7a047e46eadd8693f09513e55bdf6bd8";
 const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
 const uidFields = ["stuid", "uid", "ltuid", "ltuid_v2", "account_id", "account_id_v2"];

@@ -39,8 +39,8 @@ export function isBh3CnCheckinRegion(region: string) {
   return region === "ios01" || region === "android01" || region === "pc01";
 }
 
-const webVersion = "2.118.1";
-const webSalt = "4751cb5557bfad5e249e58462c39fb0a";
+const webVersion = "2.121.0";
+const webSalt = "d07ea534b4de60624e6fdeaab893c2f6";
 const randomAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
 const origin = "https://webstatic.mihoyo.com";
 const routes = {
