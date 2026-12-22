@@ -71047,6 +71047,16 @@
       "sha256": "3c6dc0e522bf81ae559c05241686e61339e4760b33470070c683082eff0d87e5"
     },
     {
+      "path": "resources/builtin/games/miao/meta-gs/character/达妮卡/artis.js",
+      "bytes": 672,
+      "sha256": "bf6134bdace269e8304a84ed0f2b76e04fc5c91d0e9d54e05aaa11729c9af5a1"
+    },
+    {
+      "path": "resources/builtin/games/miao/meta-gs/character/达妮卡/calc.js",
+      "bytes": 4547,
+      "sha256": "eb657d66f4da06f7800a55dd8a3f0621e167de6f9cde1715a2d57f3c7efe4240"
+    },
+    {
       "path": "resources/builtin/games/miao/meta-gs/character/达妮卡/data.json",
       "bytes": 43904,
       "sha256": "7425c8b229de3c23cfaa3ca6804d2f313fd1e95d3ee3542551b04155994a7fee"
@@ -76593,8 +76603,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/weapon/catalyst/calc.js",
-      "bytes": 11768,
-      "sha256": "6d37c364ba74959776313cd8247db4f08e0150ec8b7ba85c4132a9f24dd8b0f0"
+      "bytes": 11741,
+      "sha256": "2739978d921c77341ebcd74eb1b804b43b5df5e2de0468860c057311eb011c48"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/weapon/catalyst/data.json",
@@ -77743,8 +77753,8 @@
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/weapon/claymore/calc.js",
-      "bytes": 7738,
-      "sha256": "ca01f566e0c23d2f9b618864cef1a6077297840f89e0a6c762e6c082ec4fadd5"
+      "bytes": 8194,
+      "sha256": "39697c95e47a65803bd47029cbe221ec9393d690fe0b6fec81f36a63d1329543"
     },
     {
       "path": "resources/builtin/games/miao/meta-gs/weapon/claymore/data.json",
