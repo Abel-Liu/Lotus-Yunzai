@@ -96,7 +96,9 @@ export function withReadRetries(transport: ReadTransport, { canRetry = defaultRe
       }
       let response: Response | undefined;
       try {
-        response = await base(endpoint, outgoing);
+        // A gateway may keep a failed backend connection alive. A retry must
+        // open a fresh connection instead of returning to the same backend.
+        response = await base(endpoint, attempt ? { ...outgoing, keepalive: false } : outgoing);
         if (retry && response.ok && !response.redirected && (!response.url || response.url === endpoint.href)) {
           await checkJsonStream(response, init.signal ?? undefined);
         }
