@@ -264,3 +264,14 @@ if (attempt === 1) {
     }
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
+
+test("update diagnostics retain bounded trailing stdout so compiler errors are not discarded", async () => {
+  let detail: { code: number; timedOut: boolean; stderr: string } | undefined;
+  const ok = await runUpdateProcess(process.cwd(), {}, [process.execPath, "--eval",
+    "process.stdout.write('x'.repeat(70000)+'FINAL_COMPILER_FAILURE'); process.exit(7)"], 5000, undefined, result => { detail = result; });
+  expect(ok).toBe(false);
+  expect(detail?.code).toBe(7);
+  expect(detail?.timedOut).toBe(false);
+  expect(detail?.stderr.length).toBeLessThanOrEqual(65536);
+  expect(detail?.stderr).toEndWith("FINAL_COMPILER_FAILURE");
+});

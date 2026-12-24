@@ -1,3 +1,5 @@
+import { sanitizeRuntimeLog } from "./runtime-logs.ts";
+import { sanitizeNativeDiagnostic } from "./native-process.ts";
 import { retryableGitFetchFailure } from "./git-network-errors.ts";
 import { setTimeout as pause } from "node:timers/promises";
 import { createTranslator as createTextTranslator } from "../packages/i18n/index.ts";
@@ -19,7 +21,7 @@ export async function runUpdateProcess(
 ): Promise<boolean> {
   signal?.throwIfAborted();
   const child = Bun.spawn(command, {
-    cwd: directory, env, stdin: "ignore", stdout: "ignore",
+    cwd: directory, env, stdin: "ignore", stdout: diagnostic ? "pipe" : "ignore",
     stderr: diagnostic ? "pipe" : "ignore", detached: true,
   });
   function stop() {
@@ -38,25 +40,28 @@ export async function runUpdateProcess(
   let timedOut = false;
   const retained = new Uint8Array(diagnostic ? 64 * 1024 : 0);
   let retainedLength = 0;
-  const drained = (async () => {
-    if (!diagnostic || !child.stderr) return;
-    const reader = child.stderr.getReader();
+  const drained = Promise.all([child.stdout, child.stderr].map(async stream => {
+    if (!diagnostic || !stream) return;
+    const reader = stream.getReader();
     try {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        const length = Math.min(value.byteLength, retained.length - retainedLength);
-        if (length > 0) {
-          retained.set(value.subarray(0, length), retainedLength);
-          retainedLength += length;
+        const tail = value.subarray(Math.max(0, value.byteLength - retained.length));
+        const overflow = Math.max(0, retainedLength + tail.byteLength - retained.length);
+        if (overflow) {
+          retained.copyWithin(0, overflow, retainedLength);
+          retainedLength -= overflow;
         }
+        retained.set(tail, retainedLength);
+        retainedLength += tail.byteLength;
       }
     } catch {
       // Diagnostic capture is best effort.
     } finally {
       reader.releaseLock();
     }
-  })();
+  }));
   const completed = Promise.all([child.exited, drained]);
   let rejectAbort!: (reason?: unknown) => void;
   const aborted = new Promise<never>((_, reject) => { rejectAbort = reject; });
@@ -98,7 +103,13 @@ async function run(
   continuation?: BuildContinuation,
 ) {
   try {
-    if (await runUpdateProcess(directory, env, command, timeout, signal, undefined, continuation)) return;
+    if (await runUpdateProcess(directory, env, command, timeout, signal, result => {
+      if (result.code !== 0 || result.timedOut) console.warn("[update-build]", {
+        phase: failure, exitCode: result.code, timedOut: result.timedOut,
+        details: result.stderr.split(/\r?\n/u).filter(Boolean).slice(-8)
+          .map(line => sanitizeNativeDiagnostic(sanitizeRuntimeLog(line))).join(" | ").slice(0, 6000),
+      });
+    }, continuation)) return;
   } catch {
     signal?.throwIfAborted();
     // Keep candidate output and system paths out of host replies.
