@@ -34,3 +34,5 @@
 ## 5. 个人 Fork 维护
 
 维护 Abel-Liu 的 `abel` 分支时，先阅读[个人维护说明](docs/abel-maintenance.md)，核对主仓与原神子仓的分支、远端和子模块指针。
+
+原神个人工具的版本规划、隐私要求和验收范围见[本地工具开发计划](docs/abel-development.md)。
