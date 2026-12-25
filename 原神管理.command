@@ -3,7 +3,7 @@ cd -- "${0:A:h}" || exit 1
 umask 077
 export PATH="$HOME/.local/share/lotus-abel/node_modules/.bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 entry=plugins/genshin/abel/main.ts
-if ! command -v bun >/dev/null || [[ ! -f $entry || ! -d plugins/genshin/abel/node_modules/qrcode || ! -d plugins/genshin/abel/node_modules/fflate ]]; then
+if ! command -v bun >/dev/null || [[ ! -f $entry || ! -d plugins/genshin/abel/node_modules/qrcode || ! -d plugins/genshin/abel/node_modules/fflate || ! -d plugins/genshin/abel/node_modules/vue ]]; then
   print '请确认已安装 Bun 1.4.4、检出原神子模块并运行 bun run genshin:init。'
   read -r '?按回车退出。'
   exit 1

@@ -2,6 +2,8 @@
 
 部署入口与环境要求见 [安装与部署](docs/operator/deployment.md)。
 
+个人分支提供[原神本地工具使用指南](docs/abel-development.md#当前版本使用指南)，可在 macOS 上查看和导出本人角色及装备快照，无需启动机器人。
+
 ## 依赖
 
 - Bun：需要 `1.4.4` 版本
