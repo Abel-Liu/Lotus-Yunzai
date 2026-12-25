@@ -24,7 +24,8 @@
 	url = https://github.com/MOPELotus/Lotus-Yunzai-Media.git
 [submodule "plugins/genshin"]
 	path = plugins/genshin
-	url = https://github.com/MOPELotus/Lotus-Yunzai-Genshin.git
+	url = https://github.com/Abel-Liu/Lotus-Yunzai-Genshin.git
+	branch = abel
 [submodule "plugins/starrail"]
 	path = plugins/starrail
 	url = https://github.com/MOPELotus/Lotus-Yunzai-StarRail.git
