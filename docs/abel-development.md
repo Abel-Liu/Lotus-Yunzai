@@ -27,3 +27,41 @@
 建立脱敏测试样本，回归验证认证、采集、快照格式、历史数据读取和导出。同步上游后检查接口变动，记录验证通过的主仓和子仓提交、运行环境、已知限制和恢复步骤。真实账号验证结果只在本机留存。
 
 所有阶段均须将凭据、二维码、账号档案、原始响应、快照和导出文件排除在 Git 之外。故障记录不包含登录材料或可识别账号的信息。
+
+## 当前版本使用指南
+
+以下入口已实现，仅通过模拟测试。尚未用真实账号在手机上扫码验收，角色覆盖范围和导出数值仍需核对。
+
+### 在 macOS 上启动
+
+准备 Bun 1.4.4 和 npm，确认已检出原神子模块，在主仓根目录执行以下命令。
+
+```sh
+bun run genshin:init
+bun run genshin:web --login
+```
+
+首次初始化通过 `npm ci` 只安装本工具的依赖，并为本地工作区的 `account` 和 `http` 两个包建立软链接。无需初始化机器人。
+
+服务监听 `127.0.0.1:2537`，自动打开浏览器并发起扫码登录。用米游社 App 扫码，在手机上确认。**浏览器地址含临时访问密钥，请勿分享链接或含地址栏的截图。** 如需手动发起扫码，改用 `bun run genshin:web`，在页面点击扫码登录。回到终端按 Ctrl+C 停止服务。
+
+### 使用命令行
+
+| 命令 | 用途 |
+| --- | --- |
+| `bun run genshin:login` | 在终端显示登录二维码 |
+| `bun run genshin:status` | 查看登录状态 |
+| `bun run genshin:update` | 采集数据并保存 JSON 和 Excel 快照 |
+| `bun run genshin:export` | 将最近一次成功的快照复制到导出目录，无需重新采集 |
+| `bun run genshin:sync` | 先更新，再将新快照复制到导出目录 |
+| `bun run genshin:logout` | 清除本机登录凭据，保留历史快照和导出文件 |
+
+同一账号有多个 UID 时，在 `update`、`export` 或 `sync` 命令末尾加上目标 UID，例如 `bun run genshin:sync 100000042`。请将示例数字替换为本人的 UID。
+
+### 本机文件
+
+以下路径均相对于主仓的 `data/genshin-personal/`。
+
+- `credentials/1.yaml` 保存登录凭据，请勿分享。
+- `accounts/<UID>/history/<时间>/` 保存每次成功采集的 `account.json` 和 `account.xlsx`。
+- `accounts/<UID>/exports/<时间>/` 保存上述两个文件的导出副本。

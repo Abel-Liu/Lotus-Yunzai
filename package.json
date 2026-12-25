@@ -20,6 +20,14 @@
     "plugins/planet"
   ],
   "scripts": {
+    "genshin:init": "bun --no-env-file plugins/genshin/abel/init.ts",
+    "genshin:web": "bun --no-env-file plugins/genshin/abel/main.ts web",
+    "genshin:login": "bun --no-env-file plugins/genshin/abel/main.ts login",
+    "genshin:status": "bun --no-env-file plugins/genshin/abel/main.ts status",
+    "genshin:update": "bun --no-env-file plugins/genshin/abel/main.ts update",
+    "genshin:export": "bun --no-env-file plugins/genshin/abel/main.ts export",
+    "genshin:sync": "bun --no-env-file plugins/genshin/abel/main.ts sync",
+    "genshin:logout": "bun --no-env-file plugins/genshin/abel/main.ts logout",
     "bootstrap": "bun scripts/bootstrap.ts",
     "migrate:plan": "bun --no-env-file scripts/migrate-plan.ts",
     "migrate:stage": "bun --no-env-file scripts/migrate-stage.ts",
